@@ -159,7 +159,7 @@ $is_expanded         = $has_filters || $is_filter_submitted;
 		<?php
 		dgap_render_empty_state( [
 			'icon'         => 'dashicons-palmtree',
-			'title'        => __( 'No Vacations Connectiond Yet', 'digent-appointments' ),
+			'title'        => __( 'No Vacations Added Yet', 'digent-appointments' ),
 			'desc'         => __( 'Manage holidays, vacations, or sick leave for worker members and specific services to prevent booking conflicts.', 'digent-appointments' ),
 			'button_text'  => __( 'Add Vacation', 'digent-appointments' ),
 			'button_title' => __( 'Add Vacation', 'digent-appointments' ),

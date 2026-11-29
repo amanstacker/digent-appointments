@@ -625,6 +625,19 @@ class DGAP_Booking_Repo {
 			$data['end_time']
 		);
 
+		if ( DGAP_Slot_Generator::is_on_vacation(
+			$data['worker_id'],
+			$data['service_id'],
+			$data['booking_date'],
+			$data['start_time'],
+			$data['end_time']
+		) ) {
+			return new WP_Error(
+				'vacation_conflict',
+				esc_html__( 'The selected date or time is unavailable due to a scheduled vacation.', 'digent-appointments' )
+			);
+		}
+
 		if ( ! DGAP_Slot_Generator::is_slot_available(
 			$connection_id,
 			$data['booking_date'],

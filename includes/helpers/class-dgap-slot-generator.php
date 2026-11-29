@@ -279,18 +279,88 @@ class DGAP_Slot_Generator {
 		return $slots;
 	}
 
+	/**
+	 * Check whether a worker or service has an active vacation blocking a given date/time.
+	 *
+	 * @param int    $worker_id  Worker ID.
+	 * @param int    $service_id Service ID.
+	 * @param string $date       Date (Y-m-d).
+	 * @param string $start_time Optional slot start (H:i or H:i:s).
+	 * @param string $end_time   Optional slot end (H:i or H:i:s).
+	 * @return bool
+	 */
+	public static function is_on_vacation( $worker_id, $service_id, $date, $start_time = '', $end_time = '' ) {
+		$worker_id  = absint( $worker_id );
+		$service_id = absint( $service_id );
+		if ( ( $worker_id <= 0 && $service_id <= 0 ) || empty( $date ) ) {
+			return false;
+		}
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Request-specific vacation check.
+		$vacations = $wpdb->get_results(
+			"SELECT type, entity_ids, dates FROM {$wpdb->prefix}dgap_vacations WHERE status = 1",
+			ARRAY_A
+		);
+
+		$slot_start = $start_time !== '' ? substr( (string) $start_time, 0, 5 ) : '';
+		$slot_end   = $end_time !== '' ? substr( (string) $end_time, 0, 5 ) : '';
+
+		foreach ( (array) $vacations as $vac ) {
+			$eids = json_decode( $vac['entity_ids'] ?? '[]', true );
+			if ( ! is_array( $eids ) ) {
+				continue;
+			}
+			$eids    = array_map( 'absint', $eids );
+			$applies = ( 'worker' === ( $vac['type'] ?? '' ) && $worker_id > 0 && in_array( $worker_id, $eids, true ) )
+				|| ( 'service' === ( $vac['type'] ?? '' ) && $service_id > 0 && in_array( $service_id, $eids, true ) );
+			if ( ! $applies ) {
+				continue;
+			}
+
+			$vdates = json_decode( $vac['dates'] ?? '[]', true );
+			if ( ! is_array( $vdates ) ) {
+				continue;
+			}
+
+			foreach ( $vdates as $vd ) {
+				if ( ( $vd['date'] ?? '' ) !== $date ) {
+					continue;
+				}
+				$mode = $vd['mode'] ?? 'full';
+				if ( 'full' === $mode ) {
+					return true;
+				}
+				if ( 'time' === $mode && $slot_start !== '' && $slot_end !== '' && ! empty( $vd['time_start'] ) && ! empty( $vd['time_end'] ) ) {
+					$v_start = substr( (string) $vd['time_start'], 0, 5 );
+					$v_end   = substr( (string) $vd['time_end'], 0, 5 );
+					if ( $slot_start < $v_end && $slot_end > $v_start ) {
+						return true;
+					}
+				}
+			}
+		}
+
+		return false;
+	}
+
 	public static function is_slot_available( $connection_id, $date, $start_time, $end_time, $lock = false ) {
 		
 		global $wpdb;
 		$lock_sql = $lock ? ' FOR UPDATE' : '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared --Reason Dynamic data is getting fetched here.
-		$capacity = (int) $wpdb->get_var(
+		$conn = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT capacity FROM {$wpdb->prefix}dgap_connections WHERE id = %d{$lock_sql}",
+				"SELECT capacity, worker_id, service_id FROM {$wpdb->prefix}dgap_connections WHERE id = %d{$lock_sql}",
 				$connection_id
-			)
+			),
+			ARRAY_A
 		);
-		$capacity = max( 1, $capacity );
+		$capacity = max( 1, (int) ( $conn['capacity'] ?? 1 ) );
+
+		if ( $conn && self::is_on_vacation( $conn['worker_id'] ?? 0, $conn['service_id'] ?? 0, $date, $start_time, $end_time ) ) {
+			return false;
+		}
 
 		$start_time = ( strlen( (string) $start_time ) === 5 ) ? $start_time . ':00' : (string) $start_time;
 		$end_time   = ( strlen( (string) $end_time ) === 5 ) ? $end_time . ':00' : (string) $end_time;

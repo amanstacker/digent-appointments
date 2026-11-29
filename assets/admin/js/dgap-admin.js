@@ -723,6 +723,15 @@ jQuery(function ($) {
 			currentForm.find('.dgap-footer-error').hide().text('');
 		}
 
+		if ( currentEntity === 'vacation' ) {
+			selectedDates = [];
+			renderDates();
+			$('#dgap-vacation-calendar').datepicker('refresh');
+			$('#vacation_mode_select').val('full');
+			$('.dgap-vacation-time').hide();
+			currentForm.find('[name="vacation_start"], [name="vacation_end"]').val('');
+		}
+
 		setTimeout(function () {
 			const texts = dgap.vacation.getEntityTexts();
 			$('#vacation-entity').closest('p').find('label').text(texts.label);
@@ -1486,9 +1495,9 @@ $(document).on('click', '.dgap-status-update', function (e) {
 	$(document).on('change', '#vacation_mode_select', function () {
 
 		if ( $(this).val() === 'time' ) {
-			$('.dgap-vacation-time').slideDown(150);
+			$('.dgap-vacation-time').stop(true, true).css('display', 'flex').hide().fadeIn(150);
 		} else {
-			$('.dgap-vacation-time').slideUp(150);
+			$('.dgap-vacation-time').stop(true, true).fadeOut(150);
 		}
 	});
 
