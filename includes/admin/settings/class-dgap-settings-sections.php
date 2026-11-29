@@ -70,7 +70,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'auto_abandon_minutes',
-			esc_html__( 'Auto-Abandon Reserved Bookings (Minutes)', 'digent-appointments' ),
+			esc_html__( 'Reserved Expiry (Minutes)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_general_booking',
 			'dgap_general_booking',
@@ -85,7 +85,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'auto_expire_pending_enabled',
-			esc_html__( 'Auto-Expire Past Unconfirmed Pending Bookings', 'digent-appointments' ),
+			esc_html__( 'Auto-Expire Pending', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'toggle' ],
 			'dgap_general_booking',
 			'dgap_general_booking',
@@ -99,7 +99,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'pending_urgent_alert_minutes',
-			esc_html__( 'Urgent Pending Alert Before Slot (Minutes)', 'digent-appointments' ),
+			esc_html__( 'Urgent Alert (Minutes)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_general_booking',
 			'dgap_general_booking',
@@ -184,7 +184,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'show_price',
-			esc_html__( 'Show Price on Booking Form', 'digent-appointments' ),
+			esc_html__( 'Show Price', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'toggle' ],
 			'dgap_general_display',
 			'dgap_general_display',
@@ -267,7 +267,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'min_lead_time',
-			esc_html__( 'Minimum Lead Time (Minutes)', 'digent-appointments' ),
+			esc_html__( 'Min Lead Time (Minutes)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_general_limits',
 			'dgap_general_limits',
@@ -283,7 +283,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'max_advance_days',
-			esc_html__( 'Maximum Advance Booking (Days)', 'digent-appointments' ),
+			esc_html__( 'Max Advance (Days)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_general_limits',
 			'dgap_general_limits',
@@ -315,7 +315,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'buffer_before',
-			esc_html__( 'Default Buffer Before (Minutes)', 'digent-appointments' ),
+			esc_html__( 'Buffer Before (Minutes)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_general_limits',
 			'dgap_general_limits',
@@ -331,7 +331,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'buffer_after',
-			esc_html__( 'Default Buffer After (Minutes)', 'digent-appointments' ),
+			esc_html__( 'Buffer After (Minutes)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_general_limits',
 			'dgap_general_limits',
@@ -347,7 +347,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'max_bookings_per_customer',
-			esc_html__( 'Max Active Bookings per Customer', 'digent-appointments' ),
+			esc_html__( 'Max Bookings / Customer', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_general_limits',
 			'dgap_general_limits',
@@ -363,7 +363,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'allow_multiple_bookings',
-			esc_html__( 'Allow Multiple Bookings in Same Slot', 'digent-appointments' ),
+			esc_html__( 'Allow Multiple Bookings', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'toggle' ],
 			'dgap_general_limits',
 			'dgap_general_limits',
@@ -496,7 +496,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'min_submit_seconds',
-			esc_html__( 'Minimum Form Fill Time (Seconds)', 'digent-appointments' ),
+			esc_html__( 'Min Fill Time (Seconds)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_advanced_spam_protection',
 			'dgap_advanced_spam_protection',
@@ -511,7 +511,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'submit_cooldown_seconds',
-			esc_html__( 'Submission Cooldown (Seconds)', 'digent-appointments' ),
+			esc_html__( 'Submit Cooldown (Seconds)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_advanced_spam_protection',
 			'dgap_advanced_spam_protection',
@@ -526,7 +526,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'daily_booking_limit',
-			esc_html__( 'Daily Booking Limit (Per IP / Email)', 'digent-appointments' ),
+			esc_html__( 'Daily Limit (Per IP / Email)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
 			'dgap_advanced_spam_protection',
 			'dgap_advanced_spam_protection',
@@ -541,7 +541,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'block_disposable_emails',
-			esc_html__( 'Block Disposable Email Domains', 'digent-appointments' ),
+			esc_html__( 'Block Disposable Emails', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'toggle' ],
 			'dgap_advanced_spam_protection',
 			'dgap_advanced_spam_protection',
@@ -555,7 +555,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'block_urls_in_fields',
-			esc_html__( 'Block URLs / Links in Name & Notes', 'digent-appointments' ),
+			esc_html__( 'Block Links in Fields', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'toggle' ],
 			'dgap_advanced_spam_protection',
 			'dgap_advanced_spam_protection',
@@ -569,7 +569,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'blocked_ips_domains',
-			esc_html__( 'Blocked IPs & Email Domains', 'digent-appointments' ),
+			esc_html__( 'Blocked IPs & Domains', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'textarea' ],
 			'dgap_advanced_spam_protection',
 			'dgap_advanced_spam_protection',
@@ -611,7 +611,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'gdpr_enabled',
-			esc_html__( 'Show Privacy Consent Checkbox', 'digent-appointments' ),
+			esc_html__( 'Privacy Consent', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'toggle' ],
 			'dgap_advanced_gdpr',
 			'dgap_advanced_gdpr',
@@ -663,7 +663,7 @@ class DGAP_Settings_Sections {
 
 		add_settings_field(
 			'disable_frontend_css',
-			esc_html__( 'Disable Plugin Frontend CSS', 'digent-appointments' ),
+			esc_html__( 'Disable Frontend CSS', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'toggle' ],
 			'dgap_advanced_custom_css',
 			'dgap_advanced_custom_css',
