@@ -799,6 +799,10 @@ jQuery(function ($) {
         SUBMIT BOOKING
     -------------------------------- */
     $(document).on('click', '.dgap-wizard-submit, .dgap-btn-submit', function () {
+        const $btn = $(this);
+        if ($btn.prop('disabled') || $btn.hasClass('is-submitting')) {
+            return;
+        }
 
         if (!validateBookingForm()) {
             return;
@@ -865,9 +869,14 @@ jQuery(function ($) {
         if (phoneDialCode) postData.phone_dial_code = phoneDialCode;
         if (notes)         postData.notes           = notes;
 
-        const $btn = $(this);
+        const origBtnText = $btn.data('orig-text') || $btn.text();
+        $btn.data('orig-text', origBtnText);
+        const resetBtn = function () {
+            $btn.prop('disabled', false).removeClass('is-submitting').text(origBtnText);
+        };
+
         const submitBooking = function () {
-            $btn.prop('disabled', true).text('Booking...');
+            $btn.prop('disabled', true).addClass('is-submitting').text('Booking...');
 
             $.post(dgap_frontend.ajax_url, postData, function (res) {
                 if (res.success) {
@@ -885,11 +894,11 @@ jQuery(function ($) {
                     if (selectedDate) {
                         $('.dgap-day.active').trigger('click');
                     }
-                    $btn.prop('disabled', false).text(labels.submit_button || 'Submit');
+                    resetBtn();
                 }
             }).fail(function () {
                 alert('Request failed. Please try again.');
-                $btn.prop('disabled', false).text(labels.submit_button || 'Submit');
+                resetBtn();
             });
         };
 
@@ -906,14 +915,14 @@ jQuery(function ($) {
                 postData['g-recaptcha-response'] = token;
                 submitBooking();
             } else if (recapCfg.version === 'v3' && recapCfg.site_key) {
-                $btn.prop('disabled', true).text('Verifying...');
+                $btn.prop('disabled', true).addClass('is-submitting').text('Verifying...');
                 window.grecaptcha.ready(function () {
                     window.grecaptcha.execute(recapCfg.site_key, { action: 'dgap_booking' }).then(function (token) {
                         postData['g-recaptcha-response'] = token;
                         submitBooking();
                     }).catch(function () {
                         alert('reCAPTCHA verification failed. Please try again.');
-                        $btn.prop('disabled', false).text('Submit');
+                        resetBtn();
                     });
                 });
             } else {

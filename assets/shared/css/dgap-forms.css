@@ -251,6 +251,15 @@
     opacity: 0.88;
 }
 
+.dgap-preview-wrap .dgap-btn-submit:disabled,
+.dgap-preview-wrap .dgap-wizard-submit:disabled,
+.dgap-preview-wrap .dgap-btn-submit.is-submitting,
+.dgap-preview-wrap .dgap-wizard-submit.is-submitting {
+    opacity:        0.6 !important;
+    cursor:         not-allowed !important;
+    pointer-events: none !important;
+}
+
 .dgap-preview-wrap.btn-outline .dgap-btn-submit {
     background: transparent               !important;
     color:      var(--dgap-primary-color) !important;
