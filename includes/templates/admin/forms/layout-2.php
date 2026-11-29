@@ -44,8 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             <div class="dgap-card dgap-personal-info-wrapper">
                 <h3 class="dgap-title" data-label="section_personal"><?php echo esc_html( ! empty( $form['settings']['labels']['section_personal'] ) ? $form['settings']['labels']['section_personal'] : __( 'Personal Information', 'digent-appointments' ) ); ?></h3>
                 <p class="dgap-note"><?php echo esc_html__( 'Fields with * are required', 'digent-appointments' ); ?></p>
-                <div class="dgap-personal-info disabled">
-                    <?php //include __DIR__ . '/partials/personal-info.php'; ?>
+                <div class="dgap-personal-info">
                 </div>
             </div>
 

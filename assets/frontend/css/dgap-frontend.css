@@ -15,6 +15,10 @@
     max-width:  min(700px, var(--dgap-form-width, 100%));
 }
 
+.dgap-form-wrap:has(.dgap-grid) {
+    max-width:  min(860px, var(--dgap-form-width, 100%));
+}
+
 .dgap-form-wrap * {
     box-sizing: border-box;
 }

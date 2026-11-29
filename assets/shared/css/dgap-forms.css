@@ -30,6 +30,10 @@
     max-width: 700px;
 }
 
+.dgap-form-wrap:has(.dgap-grid) {
+    max-width: 860px;
+}
+
 .dgap-preview-wrap,
 .dgap-form-wrap {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
@@ -215,6 +219,7 @@
 .dgap-preview-wrap .dgap-summary-item {
     display:         flex;
     justify-content: space-between;
+    gap:             12px;
     padding:         8px 0;
     border-bottom:   1px dashed #e5e7eb;
 }
@@ -2034,11 +2039,11 @@
 .dgap-preview-wrap select:disabled,
 .dgap-preview-wrap input:disabled,
 .dgap-preview-wrap textarea:disabled {
-	background:   #f1f5f9 !important;
-	color:        #64748b !important;
-	border-color: #cbd5e1 !important;
-	cursor:       not-allowed !important;
-	opacity:      0.8;
+	background-color: #f1f5f9 !important;
+	color:            #64748b !important;
+	border-color:     #cbd5e1 !important;
+	cursor:           not-allowed !important;
+	opacity:          0.8;
 }
 
 /* Scrollable vs Full Slots Container Option (Flat Forms) */
