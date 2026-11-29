@@ -167,38 +167,6 @@ class DGAP_Settings_Sections {
 			]
 		);
 
-		add_settings_field(
-			'week_starts_on',
-			esc_html__( 'Week Starts On', 'digent-appointments' ),
-			[ 'DGAP_Settings_Fields', 'select' ],
-			'dgap_general_booking',
-			'dgap_general_booking',
-			[
-				'id'      => 'week_starts_on',
-				'tab'     => 'general',
-				'default' => '1',
-				'options' => [
-					'0' => esc_html__( 'Sunday', 'digent-appointments' ),
-					'1' => esc_html__( 'Monday', 'digent-appointments' ),
-					'6' => esc_html__( 'Saturday', 'digent-appointments' ),
-				],
-			]
-		);
-
-		add_settings_field(
-			'show_customer_timezone',
-			esc_html__( 'Show Customer Timezone', 'digent-appointments' ),
-			[ 'DGAP_Settings_Fields', 'toggle' ],
-			'dgap_general_booking',
-			'dgap_general_booking',
-			[
-				'id'          => 'show_customer_timezone',
-				'tab'         => 'general',
-				'default'     => 0,
-				'description' => __( 'Auto-detect and display appointment times in the customer’s local timezone.', 'digent-appointments' ),
-			]
-		);
-
 		// 2. Display & Currency
 		add_settings_section(
 			'dgap_general_display',
