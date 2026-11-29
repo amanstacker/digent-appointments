@@ -137,20 +137,24 @@ jQuery(function ($) {
 
             let inputHtml = '';
             switch ( field.type ) {
-                case 'text':
+                case 'text': {
+                    const maxLen = field.name === '_dgap_form_name' ? 100 : 255;
+                    inputHtml = `<input type="text" name="${field.name}" class="dgap-custom-field" maxlength="${maxLen}" ${field.required ? 'required' : ''}>`;
+                    break;
+                }
                 case 'email':
-                    inputHtml = `<input type="${field.type}" name="${field.name}" class="dgap-custom-field" ${field.required ? 'required' : ''}>`;
+                    inputHtml = `<input type="email" name="${field.name}" class="dgap-custom-field" maxlength="190" ${field.required ? 'required' : ''}>`;
                     break;
                 case 'phone':
                     inputHtml = `
                         <div class="dgap-phone-wrap" style="display:flex;gap:8px;align-items:center;width:100%;">
-                            <input type="text" name="phone_dial_code" class="dgap-phone-dial-code" placeholder="+1" maxlength="10" pattern="^\\+?[0-9]{1,5}$" style="width:78px;flex:0 0 78px;" ${field.required ? 'required' : ''}>
-                            <input type="tel" name="${field.name}" class="dgap-custom-field dgap-phone-number" placeholder="Phone number" style="flex:1;min-width:0;" ${field.required ? 'required' : ''}>
+                            <input type="text" name="phone_dial_code" class="dgap-phone-dial-code" placeholder="+1" maxlength="5" inputmode="tel" pattern="^\\+?[0-9]{1,4}$" style="width:78px;flex:0 0 78px;" ${field.required ? 'required' : ''}>
+                            <input type="tel" name="${field.name}" class="dgap-custom-field dgap-phone-number" placeholder="Phone number" maxlength="18" inputmode="tel" style="flex:1;min-width:0;" ${field.required ? 'required' : ''}>
                         </div>
                     `;
                     break;
                 case 'textarea':
-                    inputHtml = `<textarea name="${field.name}" class="dgap-custom-field" rows="3" ${field.required ? 'required' : ''}></textarea>`;
+                    inputHtml = `<textarea name="${field.name}" class="dgap-custom-field" rows="3" maxlength="1000" ${field.required ? 'required' : ''}></textarea>`;
                     break;
             }
 
@@ -800,6 +804,55 @@ jQuery(function ($) {
                 missing.push('Please fill in all required personal information fields.');
             }
 
+            $wrap.find('.dgap-personal-info .dgap-custom-field').each(function () {
+                const $el   = $(this);
+                const val   = ($el.val() || '').trim();
+                const name  = $el.attr('name') || '';
+                const type  = $el.attr('type') || ($el.is('textarea') ? 'textarea' : 'text');
+                if (!val) return;
+
+                if (/<[^>]*>/.test(val)) {
+                    $el.addClass('dgap-error');
+                    missing.push('Invalid HTML characters are not allowed.');
+                    return false;
+                }
+                if (name === '_dgap_form_name' && (val.length < 2 || val.length > 100)) {
+                    $el.addClass('dgap-error');
+                    missing.push('Full Name must be between 2 and 100 characters.');
+                    return false;
+                }
+                if (type === 'email' && (val.length > 190 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val))) {
+                    $el.addClass('dgap-error');
+                    missing.push('Please enter a valid email address.');
+                    return false;
+                }
+                if ($el.hasClass('dgap-phone-number')) {
+                    const $dial = $el.closest('.dgap-phone-wrap').find('.dgap-phone-dial-code');
+                    const dial  = ($dial.val() || '').trim();
+                    if (dial && !/^\+?[0-9]{1,4}$/.test(dial)) {
+                        $dial.addClass('dgap-error');
+                        missing.push('Please enter a valid dial code (e.g. +1).');
+                        return false;
+                    }
+                    const digits = val.replace(/\D/g, '');
+                    if (!/^[0-9\s\-()+]+$/.test(val) || digits.length < 7 || digits.length > 15) {
+                        $el.addClass('dgap-error');
+                        missing.push('Please enter a valid phone number (7 to 15 digits).');
+                        return false;
+                    }
+                }
+                if (type === 'text' && val.length > 255) {
+                    $el.addClass('dgap-error');
+                    missing.push('Text field must be 255 characters or less.');
+                    return false;
+                }
+                if (type === 'textarea' && val.length > 1000) {
+                    $el.addClass('dgap-error');
+                    missing.push('Notes must be 1000 characters or less.');
+                    return false;
+                }
+            });
+
             const $gdpr = $wrap.find('.dgap-gdpr-consent:visible');
             if ($gdpr.length && !$gdpr.is(':checked')) {
                 missing.push('Please accept the privacy consent checkbox.');
@@ -807,6 +860,22 @@ jQuery(function ($) {
 
             return missing;
         }
+
+        // Live input sanitization for preview phone & dial code + error clearing
+        $(document).on('input', '#dgap-live-preview .dgap-phone-number', function () {
+            const cleaned = $(this).val().replace(/[^0-9\s\-().]/g, '');
+            if (cleaned !== $(this).val()) $(this).val(cleaned);
+            $(this).removeClass('dgap-error');
+        });
+        $(document).on('input', '#dgap-live-preview .dgap-phone-dial-code', function () {
+            const cleaned = $(this).val().replace(/[^0-9+]/g, '');
+            if (cleaned !== $(this).val()) $(this).val(cleaned);
+            $(this).removeClass('dgap-error');
+        });
+        $(document).on('input change', '#dgap-live-preview .dgap-custom-field, #dgap-live-preview .dgap-gdpr-consent', function () {
+            $(this).removeClass('dgap-error');
+            getWrap().find('.dgap-preview-inline-error').remove();
+        });
 
         $(document).on('click', '#dgap-live-preview .dgap-btn-submit, #dgap-live-preview .dgap-wizard-submit', function (e) {
             e.preventDefault();

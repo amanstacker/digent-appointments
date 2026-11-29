@@ -259,8 +259,29 @@ class DGAP_Frontend_Booking_Ajax {
 			);
 		}
 
-		if ( ! is_email( $data['email'] ) ) {
-			wp_send_json_error( esc_html__( 'Invalid email address', 'digent-appointments' ) );
+		if ( ! is_email( $data['email'] ) || strlen( $data['email'] ) > 190 ) {
+			wp_send_json_error( esc_html__( 'Please enter a valid email address.', 'digent-appointments' ) );
+		}
+
+		$name_len = function_exists( 'mb_strlen' ) ? mb_strlen( $data['full_name'] ) : strlen( $data['full_name'] );
+		if ( $name_len < 2 || $name_len > 100 ) {
+			wp_send_json_error( esc_html__( 'Full Name must be between 2 and 100 characters.', 'digent-appointments' ) );
+		}
+
+		if ( '' !== $data['phone_dial_code'] && ! preg_match( '/^\+?[0-9]{1,4}$/', $data['phone_dial_code'] ) ) {
+			wp_send_json_error( esc_html__( 'Please enter a valid phone dial code.', 'digent-appointments' ) );
+		}
+
+		if ( '' !== $data['phone'] ) {
+			$phone_digits = preg_replace( '/\D/', '', $data['phone'] );
+			if ( ! preg_match( '/^[0-9\s\-()+]+$/', $data['phone'] ) || strlen( $phone_digits ) < 7 || strlen( $phone_digits ) > 15 ) {
+				wp_send_json_error( esc_html__( 'Please enter a valid phone number (7 to 15 digits).', 'digent-appointments' ) );
+			}
+		}
+
+		$notes_len = function_exists( 'mb_strlen' ) ? mb_strlen( $data['notes'] ) : strlen( $data['notes'] );
+		if ( $notes_len > 1000 ) {
+			wp_send_json_error( esc_html__( 'Notes must be 1000 characters or less.', 'digent-appointments' ) );
 		}
 
 		$form_id 	=	isset( $_POST['form_id'] ) ? absint( $_POST['form_id'] ) : 0;

@@ -115,20 +115,24 @@ jQuery(function ($) {
             const isReq = (field.required == 1 || field.required === true || field.required === '1');
 
             switch ( field.type ) {
-                case 'text':
+                case 'text': {
+                    const maxLen = field.name === '_dgap_form_name' ? 100 : 255;
+                    inputHtml = `<input type="text" name="${field.name}" class="dgap-custom-field" maxlength="${maxLen}" ${isReq ? 'required' : ''}>`;
+                    break;
+                }
                 case 'email':
-                    inputHtml = `<input type="${field.type}" name="${field.name}" class="dgap-custom-field" ${isReq ? 'required' : ''}>`;
+                    inputHtml = `<input type="email" name="${field.name}" class="dgap-custom-field" maxlength="190" ${isReq ? 'required' : ''}>`;
                     break;
                 case 'phone':
                     inputHtml = `
                         <div class="dgap-phone-wrap" style="display:flex;gap:8px;align-items:center;width:100%;">
-                            <input type="text" name="phone_dial_code" class="dgap-phone-dial-code" placeholder="+1" maxlength="10" pattern="^\\+?[0-9]{1,5}$" style="width:78px;flex:0 0 78px;" ${isReq ? 'required' : ''}>
-                            <input type="tel" name="${field.name}" class="dgap-custom-field dgap-phone-number" placeholder="Phone number" style="flex:1;min-width:0;" ${isReq ? 'required' : ''}>
+                            <input type="text" name="phone_dial_code" class="dgap-phone-dial-code" placeholder="+1" maxlength="5" inputmode="tel" pattern="^\\+?[0-9]{1,4}$" style="width:78px;flex:0 0 78px;" ${isReq ? 'required' : ''}>
+                            <input type="tel" name="${field.name}" class="dgap-custom-field dgap-phone-number" placeholder="Phone number" maxlength="18" inputmode="tel" style="flex:1;min-width:0;" ${isReq ? 'required' : ''}>
                         </div>
                     `;
                     break;
                 case 'textarea':
-                    inputHtml = `<textarea name="${field.name}" class="dgap-custom-field" rows="3" ${isReq ? 'required' : ''}></textarea>`;
+                    inputHtml = `<textarea name="${field.name}" class="dgap-custom-field" rows="3" maxlength="1000" ${isReq ? 'required' : ''}></textarea>`;
                     break;
             }
 
@@ -771,40 +775,7 @@ jQuery(function ($) {
 
         // ── Step 3 : Personal Info / Custom Fields ────────────────────
         if (step === 3) {
-
-            let isValid           = true;
-            let firstInvalidField = null;
-
-            customFields.forEach(function (field) {
-
-                const $input = $(`[name="${field.name}"]`);
-                if (!$input.length) return;
-
-                const value = ($input.val() || '').trim();
-
-                // Required check
-                if (field.required == 1 && !value) {
-                    isValid = false;
-                    $input.addClass('dgap-error');
-                    $input.after(`<div class="dgap-error-message">${field.label} is required</div>`);
-                    if (!firstInvalidField) firstInvalidField = $input;
-                }
-
-                // Email format check
-                if (field.type === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                    isValid = false;
-                    $input.addClass('dgap-error');
-                    $input.after(`<div class="dgap-error-message">Please enter a valid email</div>`);
-                    if (!firstInvalidField) firstInvalidField = $input;
-                }
-            });
-
-            if (firstInvalidField) {
-                firstInvalidField.focus();
-                firstInvalidField.get(0)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-
-            return isValid;
+            return validatePersonalInfoFields();
         }
 
         // Step 4 (summary) — nothing extra to validate before submit
@@ -970,10 +941,99 @@ jQuery(function ($) {
         }
     });
 
-    $(document).on('input change', '.dgap-custom-field', function () {
+    $(document).on('input change', '.dgap-custom-field, .dgap-phone-dial-code', function () {
+        if ($(this).hasClass('dgap-phone-number')) {
+            const cleaned = String($(this).val() || '').replace(/[^0-9\s\-()+]/g, '').slice(0, 18);
+            if ($(this).val() !== cleaned) $(this).val(cleaned);
+        } else if ($(this).hasClass('dgap-phone-dial-code')) {
+            const cleaned = String($(this).val() || '').replace(/[^0-9+]/g, '').slice(0, 5);
+            if ($(this).val() !== cleaned) $(this).val(cleaned);
+        }
         $(this).removeClass('dgap-error');
-        $(this).siblings('.dgap-error-message').remove();
+        $(this).closest('.dgap-field-vertical').find('.dgap-error-message').remove();
     });
+
+    function validatePersonalInfoFields() {
+        let isValid           = true;
+        let firstInvalidField = null;
+
+        $('.dgap-error-message').remove();
+        $('.dgap-error').removeClass('dgap-error');
+
+        const setFieldError = function ($el, $anchor, msg) {
+            isValid = false;
+            $el.addClass('dgap-error');
+            $anchor.after(`<div class="dgap-error-message">${msg}</div>`);
+            if (!firstInvalidField) {
+                firstInvalidField = $el;
+            }
+        };
+
+        customFields.forEach(function (field) {
+            const $input = $(`[name="${field.name}"]`);
+            if (!$input.length) return;
+
+            const value   = ($input.val() || '').trim();
+            const isReq   = (field.required == 1 || field.required === true || field.required === '1');
+            const $anchor = field.type === 'phone' ? $input.closest('.dgap-phone-wrap') : $input;
+
+            if (isReq && !value) {
+                setFieldError($input, $anchor, `${field.label} is required`);
+                return;
+            }
+
+            if (!value) return;
+
+            if (/<[^>]*>/.test(value)) {
+                setFieldError($input, $anchor, `${field.label} contains invalid characters`);
+                return;
+            }
+
+            if (field.name === '_dgap_form_name' && (value.length < 2 || value.length > 100)) {
+                setFieldError($input, $anchor, `${field.label} must be between 2 and 100 characters`);
+                return;
+            }
+
+            if (field.type === 'text' && value.length > 255) {
+                setFieldError($input, $anchor, `${field.label} must be 255 characters or less`);
+                return;
+            }
+
+            if (field.type === 'textarea' && value.length > 1000) {
+                setFieldError($input, $anchor, `${field.label} must be 1000 characters or less`);
+                return;
+            }
+
+            if (field.type === 'email' && (value.length > 190 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value))) {
+                setFieldError($input, $anchor, 'Please enter a valid email address');
+                return;
+            }
+
+            if (field.type === 'phone') {
+                const $dial = $anchor.find('.dgap-phone-dial-code');
+                const dial  = ($dial.val() || '').trim();
+                if (dial && !/^\+?[0-9]{1,4}$/.test(dial)) {
+                    setFieldError($dial, $anchor, 'Please enter a valid dial code (e.g. +1)');
+                    return;
+                }
+                const digits = value.replace(/\D/g, '');
+                if (!/^[0-9\s\-()+]+$/.test(value) || digits.length < 7 || digits.length > 15) {
+                    setFieldError($input, $anchor, 'Please enter a valid phone number (7 to 15 digits)');
+                    return;
+                }
+            }
+        });
+
+        if (firstInvalidField) {
+            firstInvalidField.focus();
+            firstInvalidField.get(0)?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        return isValid;
+    }
 
     /* ------------------------------
         SUCCESS STATE
@@ -1264,72 +1324,7 @@ jQuery(function ($) {
         // -------------------------
         // Dynamic custom fields
         // -------------------------
-        customFields.forEach(function(field) {
-
-            const $input = $(`[name="${field.name}"]`);
-
-            if (!$input.length) {
-                return;
-            }
-
-            const value = ($input.val() || '').trim();
-
-            // REQUIRED
-            if (field.required == 1 && !value) {
-
-                isValid = false;
-
-                $input.addClass('dgap-error');
-
-                $input.after(`
-                    <div class="dgap-error-message">
-                        ${field.label} is required
-                    </div>
-                `);
-
-                // save first invalid field
-                if (!firstInvalidField) {
-                    firstInvalidField = $input;
-                }
-            }
-
-            // EMAIL
-            if (
-                field.type === 'email' &&
-                value &&
-                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-            ) {
-
-                isValid = false;
-
-                $input.addClass('dgap-error');
-
-                $input.after(`
-                    <div class="dgap-error-message">
-                        Please enter valid email
-                    </div>
-                `);
-
-                if (!firstInvalidField) {
-                    firstInvalidField = $input;
-                }
-            }
-        });
-
-        // -------------------------
-        // Focus first invalid field
-        // -------------------------
-        if (firstInvalidField) {
-
-            firstInvalidField.focus();
-
-            firstInvalidField.get(0)?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
-            });
-        }
-
-        return isValid;
+        return validatePersonalInfoFields();
     }
 
     /* ------------------------------
