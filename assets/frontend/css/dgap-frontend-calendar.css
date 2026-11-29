@@ -1,0 +1,235 @@
+.dgap-fc-wrap,
+.is-layout-constrained > .dgap-fc-wrap {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	width: 100%;
+	max-width: 1120px !important;
+	margin-left: auto;
+	margin-right: auto;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	padding: 20px;
+	box-sizing: border-box;
+	color: #1e293b;
+}
+
+.dgap-fc-wrap * {
+	box-sizing: border-box;
+}
+
+.dgap-fc-notice {
+	padding: 16px 20px;
+	background: #f8fafc;
+	border: 1px solid #cbd5e1;
+	border-radius: 4px;
+	color: #334155;
+	text-align: center;
+	font-size: 14px;
+}
+
+.dgap-fc-filters {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+.dgap-fc-filter-item label {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	color: #475569;
+	margin-bottom: 5px;
+}
+
+.dgap-fc-filter-select {
+	width: 100%;
+	height: 38px;
+	padding: 0 10px;
+	border: 1px solid #cbd5e1;
+	border-radius: 4px;
+	background: #ffffff;
+	color: #0f172a;
+	font-size: 13px;
+}
+
+.dgap-fc-stage {
+	position: relative;
+}
+
+.dgap-fc-loading {
+	position: absolute;
+	top: 10px;
+	right: 12px;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: rgba(255, 255, 255, 0.94);
+	border: 1px solid #cbd5e1;
+	border-radius: 4px;
+	padding: 6px 12px;
+	font-size: 12px;
+	color: #334155;
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.dgap-fc-spinner {
+	width: 14px;
+	height: 14px;
+	border: 2px solid #cbd5e1;
+	border-top-color: #2563eb;
+	border-radius: 50%;
+	animation: dgapFcSpin 0.7s linear infinite;
+}
+
+@keyframes dgapFcSpin {
+	to { transform: rotate(360deg); }
+}
+
+.dgap-fc-wrap .fc .fc-toolbar-title {
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.dgap-fc-wrap .fc .fc-button-primary {
+	background-color: #2563eb;
+	border-color: #2563eb;
+	font-size: 13px;
+	text-transform: capitalize;
+}
+
+.dgap-fc-wrap .fc .fc-button-primary:hover,
+.dgap-fc-wrap .fc .fc-button-primary:not(:disabled).fc-button-active {
+	background-color: #1d4ed8;
+	border-color: #1d4ed8;
+}
+
+.dgap-fc-wrap .fc-event {
+	cursor: pointer;
+	border-radius: 3px;
+	padding: 1px 4px;
+	font-size: 12px;
+}
+
+.dgap-fc-legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid #e2e8f0;
+	font-size: 12px;
+	color: #475569;
+}
+
+.dgap-fc-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.dgap-fc-legend-item i {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+}
+
+.dgap-fc-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	background: rgba(15, 23, 42, 0.45);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+}
+
+.dgap-fc-modal-card {
+	width: 100%;
+	max-width: 400px;
+	background: #ffffff;
+	border-radius: 6px;
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+	overflow: hidden;
+}
+
+.dgap-fc-modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 18px;
+	border-bottom: 1px solid #e2e8f0;
+	background: #f8fafc;
+}
+
+.dgap-fc-modal-title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.dgap-fc-modal-close {
+	background: none;
+	border: none;
+	font-size: 20px;
+	line-height: 1;
+	color: #64748b;
+	cursor: pointer;
+	padding: 0 4px;
+}
+
+.dgap-fc-modal-body {
+	padding: 16px 18px;
+}
+
+.dgap-fc-modal-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 7px 0;
+	border-bottom: 1px solid #f1f5f9;
+	font-size: 13px;
+}
+
+.dgap-fc-modal-row:last-child {
+	border-bottom: none;
+}
+
+.dgap-fc-modal-row span {
+	color: #64748b;
+}
+
+.dgap-fc-badge {
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	color: #ffffff;
+}
+
+.dgap-fc-badge.is-confirmed { background: #10b981; }
+.dgap-fc-badge.is-pending   { background: #f59e0b; }
+.dgap-fc-badge.is-reserved  { background: #3b82f6; }
+.dgap-fc-badge.is-cancelled,
+.dgap-fc-badge.is-canceled  { background: #ef4444; }
+.dgap-fc-badge.is-completed { background: #6366f1; }
+.dgap-fc-badge.is-expired,
+.dgap-fc-badge.is-abandoned { background: #64748b; }
+
+@media (max-width: 768px) {
+	.dgap-fc-filters {
+		grid-template-columns: 1fr;
+	}
+
+	.dgap-fc-wrap .fc .fc-header-toolbar {
+		flex-direction: column;
+		gap: 8px;
+	}
+}

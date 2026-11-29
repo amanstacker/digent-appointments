@@ -16,9 +16,11 @@ class DGAP_Frontend {
 	private function includes() {
 		// Shortcodes
 		require_once DGAP_PLUGIN_DIR_PATH . 'includes/frontend/shortcodes/class-dgap-booking-shortcode.php';
+		require_once DGAP_PLUGIN_DIR_PATH . 'includes/frontend/shortcodes/class-dgap-calendar-shortcode.php';
 
 		// AJAX Handlers
 		require_once DGAP_PLUGIN_DIR_PATH . 'includes/frontend/ajax/class-dgap-frontend-booking-ajax.php';
+		require_once DGAP_PLUGIN_DIR_PATH . 'includes/frontend/ajax/class-dgap-frontend-calendar-ajax.php';
 
 		// Repos needed on frontend
         require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-location-repo.php';
@@ -38,7 +40,9 @@ class DGAP_Frontend {
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );	
 									
 		( new DGAP_Booking_Shortcode() )->register();
+		( new DGAP_Calendar_Shortcode() )->register();
 		( new DGAP_Frontend_Booking_Ajax() )->register();
+		( new DGAP_Frontend_Calendar_Ajax() )->register();
 	}
 
 	/**
@@ -67,12 +71,35 @@ class DGAP_Frontend {
 		    DGAP_VERSION
 		);
 
+		wp_register_style(
+		    'dgap-frontend-calendar',
+		    DGAP_PLUGIN_DIR_URL . 'assets/frontend/css/dgap-frontend-calendar.css',
+		    [],
+		    filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/frontend/css/dgap-frontend-calendar.css' )
+		);
+
 		// Register scripts
 		wp_register_script(
 		    'dgap-flatpickr',
 		    DGAP_PLUGIN_DIR_URL . 'assets/admin/js/flatpickr.min.js',
 		    [],
 		    DGAP_VERSION,
+		    true
+		);
+
+		wp_register_script(
+		    'dgap-fullcalendar',
+		    DGAP_PLUGIN_DIR_URL . 'assets/external/js/fullcalendar.min.js',
+		    [],
+		    '6.1.20',
+		    true
+		);
+
+		wp_register_script(
+		    'dgap-frontend-calendar',
+		    DGAP_PLUGIN_DIR_URL . 'assets/frontend/js/dgap-frontend-calendar.js',
+		    [ 'jquery', 'dgap-fullcalendar' ],
+		    filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/frontend/js/dgap-frontend-calendar.js' ),
 		    true
 		);
 
@@ -111,6 +138,15 @@ class DGAP_Frontend {
 		}
 
 		wp_localize_script( 'dgap-frontend', 'dgap_frontend', $localize_data );
+		wp_localize_script(
+			'dgap-frontend-calendar',
+			'dgap_frontend_calendar',
+			[
+				'ajax_url'    => admin_url( 'admin-ajax.php' ),
+				'nonce'       => wp_create_nonce( 'dgap_frontend_action' ),
+				'time_format' => $general_settings['time_format'] ?? '24',
+			]
+		);
 	}
 
 }
