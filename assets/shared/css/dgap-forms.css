@@ -30,6 +30,13 @@
     max-width: 700px;
 }
 
+/* Single-column wizards without a sidebar look cleaner at a narrower width */
+.dgap-form-wrap:has(.dgap-wizard-fullwidth),
+.dgap-form-wrap:has(.dgap-wizard-tabs),
+.dgap-form-wrap:has(.dgap-wizard-boxed) {
+    max-width: 540px;
+}
+
 .dgap-form-wrap:has(.dgap-grid) {
     max-width: 860px;
 }

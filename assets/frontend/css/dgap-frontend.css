@@ -15,6 +15,12 @@
     max-width:  min(700px, var(--dgap-form-width, 100%));
 }
 
+.dgap-form-wrap:has(.dgap-wizard-fullwidth),
+.dgap-form-wrap:has(.dgap-wizard-tabs),
+.dgap-form-wrap:has(.dgap-wizard-boxed) {
+    max-width:  min(540px, var(--dgap-form-width, 100%));
+}
+
 .dgap-form-wrap:has(.dgap-grid) {
     max-width:  min(860px, var(--dgap-form-width, 100%));
 }
