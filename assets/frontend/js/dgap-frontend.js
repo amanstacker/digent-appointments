@@ -21,6 +21,43 @@ jQuery(function ($) {
     let selectedSlotEnd   = '';
 
     /* ------------------------------
+        CUSTOM MODAL ALERT BOX
+    -------------------------------- */
+    function showAlertModal(message, title) {
+        const safeTitle = $('<div>').text(title || 'Notice').html();
+        const safeMsg   = $('<div>').text(message || 'Please check your details and try again.').html();
+        const primary   = $('.dgap-preview-wrap').css('--dgap-primary-color') || '#2563eb';
+        const radius    = $('.dgap-preview-wrap').css('--dgap-border-radius') || '3px';
+
+        $('#dgap-front-modal-overlay').remove();
+        const $overlay = $(`
+            <div id="dgap-front-modal-overlay" class="dgap-front-modal-overlay" role="dialog" aria-modal="true" style="--dgap-primary-color:${primary};--dgap-border-radius:${radius};">
+                <div class="dgap-front-modal">
+                    <div class="dgap-front-modal-icon" aria-hidden="true">!</div>
+                    <h4 class="dgap-front-modal-title">${safeTitle}</h4>
+                    <p class="dgap-front-modal-msg">${safeMsg}</p>
+                    <div class="dgap-front-modal-actions">
+                        <button type="button" class="dgap-front-modal-ok">OK</button>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        $('body').append($overlay);
+        const closeModal = function () {
+            $overlay.fadeOut(140, function () { $(this).remove(); });
+            $(document).off('keydown.dgapModal');
+        };
+        $overlay.on('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+        $overlay.find('.dgap-front-modal-ok').on('click', closeModal).trigger('focus');
+        $(document).on('keydown.dgapModal', function (e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    }
+
+    /* ------------------------------
         INIT
     -------------------------------- */
     function init() {
@@ -688,19 +725,19 @@ jQuery(function ($) {
         if (step === 1) {
 
             if (!$('#dgap-location').val()) {
-                alert('Please select a location.');
+                showAlertModal('Please select a location.', 'Selection Required');
                 $('#dgap-location').focus();
                 return false;
             }
 
             if (!$('#dgap-service').val()) {
-                alert('Please select a service.');
+                showAlertModal('Please select a service.', 'Selection Required');
                 $('#dgap-service').focus();
                 return false;
             }
 
             if (!$('#dgap-worker').val()) {
-                alert('Please select a worker member.');
+                showAlertModal('Please select a worker member.', 'Selection Required');
                 $('#dgap-worker').focus();
                 return false;
             }
@@ -712,7 +749,7 @@ jQuery(function ($) {
         if (step === 2) {
 
             if (!selectedDate) {
-                alert('Please select a date.');
+                showAlertModal('Please select a date.', 'Selection Required');
                 $('.dgap-calendar').get(0)?.scrollIntoView({
                     behavior: 'smooth',
                     block: 'center'
@@ -721,7 +758,7 @@ jQuery(function ($) {
             }
 
             if (!$('.dgap-slot.active').length) {
-                alert('Please select a time slot.');
+                showAlertModal('Please select a time slot.', 'Selection Required');
                 $('.dgap-slots').get(0)?.scrollIntoView({
                     behavior: 'smooth',
                     block: 'center'
@@ -811,12 +848,12 @@ jQuery(function ($) {
         const activeSlots = $('.dgap-slot.active');
 
         if (!activeSlots.length) {
-            alert('Please select a time slot.');
+            showAlertModal('Please select a time slot.', 'Selection Required');
             return;
         }
 
         if (!selectedDate) {
-            alert('Please select a date.');
+            showAlertModal('Please select a date.', 'Selection Required');
             return;
         }
 
@@ -829,13 +866,13 @@ jQuery(function ($) {
 
         const $gdprCheckbox = $('.dgap-gdpr-consent');
         if ($gdprCheckbox.length && !$gdprCheckbox.is(':checked')) {
-            alert('Please accept the privacy consent checkbox.');
+            showAlertModal('Please accept the privacy consent checkbox.', 'Consent Required');
             return;
         }
 
         const formId = $('.dgap-form-wrap').data('form-id');
         if (formId <= 0) {
-            alert('Form ID is missing');
+            showAlertModal('Form ID is missing.', 'Configuration Error');
             return;
         }
 
@@ -886,7 +923,7 @@ jQuery(function ($) {
                         behavior: 'smooth'
                     });
                 } else {
-                    alert(res.data || 'Something went wrong. Please try again.');
+                    showAlertModal(res.data || 'Something went wrong. Please try again.', 'Booking Error');
                     selectedSlotStart = null;
                     selectedSlotEnd   = null;
                     $('.dgap-slot').removeClass('active selected');
@@ -897,7 +934,7 @@ jQuery(function ($) {
                     resetBtn();
                 }
             }).fail(function () {
-                alert('Request failed. Please try again.');
+                showAlertModal('Request failed. Please try again.', 'Connection Error');
                 resetBtn();
             });
         };
@@ -909,7 +946,7 @@ jQuery(function ($) {
                     ? window.grecaptcha.getResponse(window.dgap_recaptcha_widget_id)
                     : window.grecaptcha.getResponse();
                 if (!token) {
-                    alert('Please complete the reCAPTCHA verification.');
+                    showAlertModal('Please complete the reCAPTCHA verification.', 'Verification Required');
                     return;
                 }
                 postData['g-recaptcha-response'] = token;
@@ -921,7 +958,7 @@ jQuery(function ($) {
                         postData['g-recaptcha-response'] = token;
                         submitBooking();
                     }).catch(function () {
-                        alert('reCAPTCHA verification failed. Please try again.');
+                        showAlertModal('reCAPTCHA verification failed. Please try again.', 'Verification Failed');
                         resetBtn();
                     });
                 });
@@ -1163,7 +1200,7 @@ jQuery(function ($) {
         // -------------------------
         if (!$('#dgap-location').val()) {
 
-            alert('Please select location');
+            showAlertModal('Please select a location.', 'Selection Required');
 
             $('#dgap-location').focus();
 
@@ -1175,7 +1212,7 @@ jQuery(function ($) {
         // -------------------------
         if (!$('#dgap-service').val()) {
 
-            alert('Please select service');
+            showAlertModal('Please select a service.', 'Selection Required');
 
             $('#dgap-service').focus();
 
@@ -1187,7 +1224,7 @@ jQuery(function ($) {
         // -------------------------
         if (!$('#dgap-worker').val()) {
 
-            alert('Please select worker');
+            showAlertModal('Please select a worker.', 'Selection Required');
 
             $('#dgap-worker').focus();
 
@@ -1199,7 +1236,7 @@ jQuery(function ($) {
         // -------------------------
         if (!selectedDate) {
 
-            alert('Please select date');
+            showAlertModal('Please select a date.', 'Selection Required');
 
             $('.dgap-calendar').get(0)?.scrollIntoView({
                 behavior: 'smooth',
@@ -1214,7 +1251,7 @@ jQuery(function ($) {
         // -------------------------
         if (!$('.dgap-slot.active').length) {
 
-            alert('Please select time slot');
+            showAlertModal('Please select a time slot.', 'Selection Required');
 
             $('.dgap-slots').get(0)?.scrollIntoView({
                 behavior: 'smooth',
