@@ -689,6 +689,11 @@
     box-sizing:    border-box;
 }
 
+/* Keep wizard slots aligned to the exact same width as the wizard calendar */
+.dgap-preview-wrap.dgap-wizard-wrap .dgap-slots {
+    max-width: 400px;
+}
+
 /* Custom scrollbar for external slots */
 .dgap-preview-wrap .dgap-slots::-webkit-scrollbar {
     width: 6px;
