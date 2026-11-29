@@ -263,6 +263,14 @@ jQuery(function ($) {
                     $(this).removeClass('active');
                 }
             });
+
+            if (selectedDate) {
+                const $selDay = getWrap().find('.dgap-calendar .dgap-day[data-date="' + selectedDate + '"]:not(.disabled)');
+                const hasSlotsShown = getWrap().find('.dgap-inline-slots-container .dgap-slot, .dgap-slots .dgap-slot').length > 0;
+                if ($selDay.length && !hasSlotsShown) {
+                    $selDay.trigger('click');
+                }
+            }
         });
     }
 
@@ -279,20 +287,23 @@ jQuery(function ($) {
     /* ================================================
         MONTH NAVIGATION
     ================================================ */
-    $(document).on('click', '.dgap-prev-month', function () {
-        currentMonth.setMonth(currentMonth.getMonth() - 1);
+    function handleMonthChange(delta) {
+        currentMonth.setMonth(currentMonth.getMonth() + delta);
         renderCalendar();
+        if (!selectedDate || !getWrap().find('.dgap-calendar .dgap-day[data-date="' + selectedDate + '"]').length) {
+            getWrap().find('.dgap-slots, .dgap-inline-slots-container').empty();
+        }
         if (!getWrap().find('.dgap-calendar').hasClass('disabled')) {
             refreshCalendarAvailability();
         }
+    }
+
+    $(document).on('click', '.dgap-prev-month', function () {
+        handleMonthChange(-1);
     });
 
     $(document).on('click', '.dgap-next-month', function () {
-        currentMonth.setMonth(currentMonth.getMonth() + 1);
-        renderCalendar();
-        if (!getWrap().find('.dgap-calendar').hasClass('disabled')) {
-            refreshCalendarAvailability();
-        }
+        handleMonthChange(1);
     });
 
     /* ================================================
@@ -406,8 +417,7 @@ jQuery(function ($) {
         }, function (res) {
             if (res.success) {
                 $.each(res.data, function (_, worker) {
-                    let fullName = worker.first_name;
-                    if (worker.last_name) fullName += ' ' + worker.last_name;
+                    let fullName = worker.full_name || '';
                     $('#dgap-worker').append(
                         `<option value="${worker.id}">${fullName}</option>`
                     );
@@ -450,9 +460,12 @@ jQuery(function ($) {
         const $calendar   = $(this).closest('.dgap-calendar');
         const isInline    = $calendar.attr('data-slot-position') === 'inside' || $calendar.hasClass('dgap-calendar-style-inline');
 
+        const isSameDate = (selectedDate === date);
         selectedDate = date;
-        selectedSlotStart = '';
-        selectedSlotEnd = '';
+        if (!isSameDate) {
+            selectedSlotStart = '';
+            selectedSlotEnd = '';
+        }
         updateSummary();
 
         getWrap().find('.dgap-day').removeClass('active');
@@ -563,7 +576,7 @@ jQuery(function ($) {
         const $wrap = ($root && $root.length) ? $root : getWrap();
         if (!$wrap.length) return;
 
-        const name = ($wrap.find('[name="_dgap_form_name"], [name="first_name"]').first().val() || '').trim();
+        const name = ($wrap.find('[name="_dgap_form_name"], [name="full_name"]').first().val() || '').trim();
         const email = ($wrap.find('[name="_dgap_form_email"], [name="email"]').first().val() || '').trim();
         const dial = ($wrap.find('[name="phone_dial_code"]').first().val() || '').trim();
         const phone = ($wrap.find('[name="_dgap_form_phone"], [name="phone"]').first().val() || '').trim();
@@ -832,7 +845,7 @@ jQuery(function ($) {
                 : '';
             const dateTimeText = [dateStr, timeStr].filter(Boolean).join(' · ');
 
-            const customerName  = ($wrap.find('[name="_dgap_form_name"], [name="first_name"]').first().val() || '').trim();
+            const customerName  = ($wrap.find('[name="_dgap_form_name"], [name="full_name"]').first().val() || '').trim();
             const customerEmail = ($wrap.find('[name="_dgap_form_email"], [name="email"]').first().val() || '').trim();
             const dialCode      = ($wrap.find('[name="phone_dial_code"]').first().val() || '').trim();
             const phoneNum      = ($wrap.find('[name="_dgap_form_phone"], [name="phone"]').first().val() || '').trim();

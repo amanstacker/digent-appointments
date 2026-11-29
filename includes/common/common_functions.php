@@ -30,8 +30,8 @@ function dgap_sanitize_breaks( $breaks ) {
 			continue;
 		}
 
-		$start_ts = strtotime( $start );
-		$end_ts   = strtotime( $end );
+		$start_ts = strtotime( $start . ' UTC' );
+		$end_ts   = strtotime( $end . ' UTC' );
 		if ( false !== $start_ts ) {
 			$start = gmdate( 'H:i', $start_ts );
 		}
@@ -343,10 +343,10 @@ function dgap_get_dashboard_overview() {
 				b.end_time,
 				b.price,
 				b.status,
-				CONCAT_WS(' ', c.first_name, c.last_name) AS customer_name,
+				c.full_name AS customer_name,
 				s.name AS service_name,
 				l.name AS location_name,
-				CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+				st.full_name AS worker_name
 			FROM {$wpdb->prefix}dgap_bookings b
 			LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 			LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = b.service_id
@@ -364,7 +364,7 @@ function dgap_get_dashboard_overview() {
 	// 3. Worker On-Duty Today & Vacations
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$worker_list = $wpdb->get_results(
-		"SELECT id, first_name, last_name, email FROM {$wpdb->prefix}dgap_workers WHERE status = 1 ORDER BY id ASC LIMIT 8",
+		"SELECT id, full_name, email FROM {$wpdb->prefix}dgap_workers WHERE status = 1 ORDER BY id ASC LIMIT 8",
 		ARRAY_A
 	);
 
@@ -386,7 +386,7 @@ function dgap_get_dashboard_overview() {
 
 	$worker_name_map = [];
 	foreach ( $worker_list as $st ) {
-		$worker_name_map[ (int) $st['id'] ] = trim( $st['first_name'] . ' ' . $st['last_name'] );
+		$worker_name_map[ (int) $st['id'] ] = trim( $st['full_name'] );
 	}
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -493,7 +493,7 @@ function dgap_get_dashboard_overview() {
 	$worker_duty = [];
 	foreach ( $worker_list as $st ) {
 		$sid        = (int) $st['id'];
-		$full_name  = trim( $st['first_name'] . ' ' . $st['last_name'] );
+		$full_name  = trim( $st['full_name'] );
 		$on_vac     = ! empty( $vacation_worker_ids[ $sid ] );
 		$shift      = $worker_shifts[ $sid ] ?? null;
 

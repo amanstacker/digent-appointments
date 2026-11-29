@@ -352,15 +352,15 @@ jQuery(function ($) {
 			if (brS && brE && ((brE.h * 60 + brE.m) <= (brS.h * 60 + brS.m))) {
 				err = 'Break end time must be later than break start time.';
 			} else if (brS || brE) {
-				const openEl  = $form.find('[name="hours[open]"], [name="availability[start_time]"]').first();
-				const closeEl = $form.find('[name="hours[close]"], [name="availability[end_time]"]').first();
+				const openEl  = $form.find('[name="availability[start_time]"]').first();
+				const closeEl = $form.find('[name="availability[end_time]"]').first();
 				const openP   = dgapParseTimeString(openEl.val());
 				const closeP  = dgapParseTimeString(closeEl.val());
 				if (openP && closeP) {
 					const oM = openP.h * 60 + openP.m;
 					const cM = closeP.h * 60 + closeP.m;
 					if ((brS && (brS.h * 60 + brS.m) < oM) || (brE && (brE.h * 60 + brE.m) > cM)) {
-						err = 'Break times must be within opening and closing hours.';
+						err = 'Break times must be within availability start and end times.';
 					}
 				}
 			}
@@ -1159,7 +1159,7 @@ if ( bookingForm.length ) {
 
 			$.each(res.data, function (_, worker) {
 				$worker.append(
-					'<option value="' + worker.id + '">' + worker.first_name + ' ' + worker.last_name + '</option>'
+					'<option value="' + worker.id + '">' + (worker.full_name || '') + '</option>'
 				);
 			});
 
@@ -1651,16 +1651,10 @@ $(document).on('click', '.dgap-status-update', function (e) {
 			* Decide data source (DO NOT BREAK EXISTING)
 			* ================================================== */
 
-			// ✅ Connection
+			// ✅ Connection availability & breaks
 			if ( currentEntity === 'connection' && res.data.availability ) {
 				dataSet = JSON.parse( res.data.availability );
 				mode    = 'availability';
-			}
-
-			// ✅ Location (existing behavior)
-			if ( ! dataSet && res.data.business_hours ) {
-				dataSet = JSON.parse( res.data.business_hours );
-				mode    = 'hours';
 			}
 
 			if ( ! dataSet ) {
@@ -1685,9 +1679,7 @@ $(document).on('click', '.dgap-status-update', function (e) {
 					firstDay = data;
 				}
 
-				const fieldName = ( mode === 'availability' )
-					? 'availability[' + shortDay + '][enabled]'
-					: 'hours[' + shortDay + '][enabled]';
+				const fieldName = 'availability[' + shortDay + '][enabled]';
 
 				currentForm
 					.find('[name="' + fieldName + '"]')
@@ -1700,27 +1692,15 @@ $(document).on('click', '.dgap-status-update', function (e) {
 			* ================================================== */
 			if ( firstDay ) {
 
-				if ( mode === 'availability' ) {
-					dgapSetTimePickerValue(
-						currentForm.find('[name="availability[start_time]"]'),
-						firstDay.open || ''
-					);
+				dgapSetTimePickerValue(
+					currentForm.find('[name="availability[start_time]"]'),
+					firstDay.open || ''
+				);
 
-					dgapSetTimePickerValue(
-						currentForm.find('[name="availability[end_time]"]'),
-						firstDay.close || ''
-					);
-				} else {
-					dgapSetTimePickerValue(
-						currentForm.find('[name="hours[open]"]'),
-						firstDay.open || ''
-					);
-
-					dgapSetTimePickerValue(
-						currentForm.find('[name="hours[close]"]'),
-						firstDay.close || ''
-					);
-				}
+				dgapSetTimePickerValue(
+					currentForm.find('[name="availability[end_time]"]'),
+					firstDay.close || ''
+				);
 
 				/* ==================================================
 				* Populate breaks
@@ -1834,7 +1814,7 @@ $(document).on('click', '.dgap-status-update', function (e) {
 						return false;
 					}
 					if (sMins < openMins || eMins > closeMins) {
-						breakErr = 'Break times must be within opening and closing hours.';
+						breakErr = 'Break times must be within availability start and end times.';
 						return false;
 					}
 				});
@@ -1855,8 +1835,37 @@ $(document).on('click', '.dgap-status-update', function (e) {
 					footerError.text('Please enter valid start and end times (e.g. 09:00 or 09:00 AM).').fadeIn();
 					return;
 				}
-				if ((eParsed.h * 60 + eParsed.m) <= (sParsed.h * 60 + sParsed.m)) {
+				const startMins = (sParsed.h * 60) + sParsed.m;
+				const endMins   = (eParsed.h * 60) + eParsed.m;
+				if (endMins <= startMins) {
 					footerError.text('Ending time must be later than starting time.').fadeIn();
+					return;
+				}
+
+				let breakErr = '';
+				form.find('.dgap-break-row').each(function () {
+					const brStartRaw = ($(this).find('[name*="[start]"]').val() || '').trim();
+					const brEndRaw   = ($(this).find('[name*="[end]"]').val() || '').trim();
+					if (!brStartRaw && !brEndRaw) return;
+					const brStart = dgapParseTimeString(brStartRaw);
+					const brEnd   = dgapParseTimeString(brEndRaw);
+					if (!brStart || !brEnd) {
+						breakErr = 'Please enter valid break start and end times.';
+						return false;
+					}
+					const sMins = (brStart.h * 60) + brStart.m;
+					const eMins = (brEnd.h * 60) + brEnd.m;
+					if (eMins <= sMins) {
+						breakErr = 'Break end time must be later than break start time.';
+						return false;
+					}
+					if (sMins < startMins || eMins > endMins) {
+						breakErr = 'Break times must be within availability start and end times.';
+						return false;
+					}
+				});
+				if (breakErr) {
+					footerError.text(breakErr).fadeIn();
 					return;
 				}
 			}

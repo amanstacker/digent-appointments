@@ -36,9 +36,7 @@ class DGAP_Customer_Repo {
 
 		if ( ! empty( $args['s'] ) ) {
 			$like     = '%' . $wpdb->esc_like( sanitize_text_field( $args['s'] ) ) . '%';
-			$where[]  = "( first_name LIKE %s OR last_name LIKE %s OR CONCAT_WS(' ', first_name, last_name) LIKE %s OR email LIKE %s OR phone LIKE %s )";
-			$params[] = $like;
-			$params[] = $like;
+			$where[]  = "( full_name LIKE %s OR email LIKE %s OR phone LIKE %s )";
 			$params[] = $like;
 			$params[] = $like;
 			$params[] = $like;
@@ -59,7 +57,7 @@ class DGAP_Customer_Repo {
 		$limit  = isset( $args['limit'] ) ? max( 1, (int) $args['limit'] ) : 20;
 		$offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
 
-		$sql      = "SELECT *, CONCAT_WS(' ', first_name, last_name) AS name FROM {$table} WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d";
+		$sql      = "SELECT *, full_name AS name FROM {$table} WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d";
 		$params[] = $limit;
 		$params[] = $offset;
 
@@ -116,7 +114,7 @@ class DGAP_Customer_Repo {
 
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$results = $wpdb->get_results("SELECT *, CONCAT_WS(' ', first_name, last_name) AS name FROM " . self::table() . " ORDER BY id DESC", ARRAY_A );
+		$results = $wpdb->get_results("SELECT *, full_name AS name FROM " . self::table() . " ORDER BY id DESC", ARRAY_A );
 
 		// Add image_url to each customer
 		foreach ( $results as &$customer ) {
@@ -137,7 +135,7 @@ class DGAP_Customer_Repo {
 
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$customer = $wpdb->get_row($wpdb->prepare("SELECT *, CONCAT_WS(' ', first_name, last_name) AS name FROM " . self::table() . " WHERE id = %d LIMIT 1", $id ), ARRAY_A );
+		$customer = $wpdb->get_row($wpdb->prepare("SELECT *, full_name AS name FROM " . self::table() . " WHERE id = %d LIMIT 1", $id ), ARRAY_A );
 
 		if ( $customer ) {
 			$customer['image_url'] = !empty($customer['image_id']) ? wp_get_attachment_url( $customer['image_id'] ) : '';
@@ -168,8 +166,7 @@ class DGAP_Customer_Repo {
 			[
 				'user_id'        => $data['user_id'],
 				'email'          => $data['email'],
-				'first_name'     => $data['first_name'],
-				'last_name'      => $data['last_name'],
+				'full_name'      => $data['full_name'],
 				'phone_dial_code'=> $data['phone_dial_code'],
 				'phone'          => $data['phone'],
 				'notes'          => $data['notes'],
@@ -205,8 +202,7 @@ class DGAP_Customer_Repo {
 			self::table(),
 			[
 				'email'           => $data['email'],
-				'first_name'      => $data['first_name'],
-				'last_name'       => $data['last_name'],
+				'full_name'       => $data['full_name'],
 				'phone_dial_code' => $data['phone_dial_code'],
 				'phone'           => $data['phone'],
 				'notes'           => $data['notes'],

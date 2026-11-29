@@ -190,6 +190,14 @@ jQuery(function ($) {
                     $(this).removeClass('active');
                 }
             });
+
+            if (selectedDate) {
+                const $selDay = $('.dgap-calendar .dgap-day[data-date="' + selectedDate + '"]:not(.disabled)');
+                const hasSlotsShown = $('.dgap-inline-slots-container .dgap-slot, .dgap-slots .dgap-slot').length > 0;
+                if ($selDay.length && !hasSlotsShown) {
+                    $selDay.trigger('click');
+                }
+            }
         });
     }
 
@@ -202,20 +210,23 @@ jQuery(function ($) {
     /* ------------------------------
         MONTH NAVIGATION
     -------------------------------- */
-    $(document).on('click', '.dgap-prev-month', function () {
-        currentMonth.setMonth(currentMonth.getMonth() - 1);
+    function handleMonthChange(delta) {
+        currentMonth.setMonth(currentMonth.getMonth() + delta);
         renderCalendar();
+        if (!selectedDate || !$('.dgap-calendar .dgap-day[data-date="' + selectedDate + '"]').length) {
+            $('.dgap-slots, .dgap-inline-slots-container').empty();
+        }
         if (!$('.dgap-calendar').hasClass('disabled')) {
             refreshCalendarAvailability();
         }
+    }
+
+    $(document).on('click', '.dgap-prev-month', function () {
+        handleMonthChange(-1);
     });
 
     $(document).on('click', '.dgap-next-month', function () {
-        currentMonth.setMonth(currentMonth.getMonth() + 1);
-        renderCalendar();
-        if (!$('.dgap-calendar').hasClass('disabled')) {
-            refreshCalendarAvailability();
-        }
+        handleMonthChange(1);
     });
 
     /* ------------------------------
@@ -323,8 +334,7 @@ jQuery(function ($) {
         }, function (res) {
             if (res.success) {
                 $.each(res.data, function (_, worker) {
-                    let fullName = worker.first_name;
-                    if (worker.last_name) fullName += ' ' + worker.last_name;
+                    let fullName = worker.full_name || '';
                     $('#dgap-worker').append(
                         `<option value="${worker.id}">${fullName}</option>`
                     );
@@ -366,9 +376,12 @@ jQuery(function ($) {
         const $calendar   = $(this).closest('.dgap-calendar');
         const isInline    = $calendar.attr('data-slot-position') === 'inside' || $calendar.hasClass('dgap-calendar-style-inline');
 
+        const isSameDate = (selectedDate === date);
         selectedDate = date;
-        selectedSlotStart = '';
-        selectedSlotEnd = '';
+        if (!isSameDate) {
+            selectedSlotStart = '';
+            selectedSlotEnd = '';
+        }
         updateSummary();
 
         $('.dgap-day').removeClass('active');
@@ -507,7 +520,7 @@ jQuery(function ($) {
         const $wrap = ($root && $root.length) ? $root : $('.dgap-form-wrap');
         if (!$wrap.length) return;
 
-        const name      = ($wrap.find('[name="_dgap_form_name"], [name="first_name"]').first().val() || '').trim();
+        const name      = ($wrap.find('[name="_dgap_form_name"], [name="full_name"]').first().val() || '').trim();
         const email     = ($wrap.find('[name="_dgap_form_email"], [name="email"]').first().val() || '').trim();
         const dial      = ($wrap.find('[name="phone_dial_code"]').first().val() || '').trim();
         const phone     = ($wrap.find('[name="_dgap_form_phone"], [name="phone"]').first().val() || '').trim();
@@ -840,15 +853,13 @@ jQuery(function ($) {
         };
 
         // Also pass standard fields if they exist in the form
-        const firstName     = $('[name="first_name"]').val();
-        const lastName      = $('[name="last_name"]').val();
+        const fullName      = $('[name="full_name"]').val();
         const email         = $('[name="email"]').val();
         const phone         = $('[name="phone"]').val();
         const phoneDialCode = $('[name="phone_dial_code"]').val();
         const notes         = $('[name="notes"]').val();
 
-        if (firstName)     postData.first_name      = firstName;
-        if (lastName)      postData.last_name       = lastName;
+        if (fullName)      postData.full_name       = fullName;
         if (email)         postData.email           = email;
         if (phone)         postData.phone           = phone;
         if (phoneDialCode) postData.phone_dial_code = phoneDialCode;
@@ -1047,7 +1058,7 @@ jQuery(function ($) {
             : '';
         const dateTimeText = [dateText, timeText].filter(Boolean).join(' · ');
 
-        const customerName  = ($('[name="_dgap_form_name"], [name="first_name"]').first().val() || '').trim();
+        const customerName  = ($('[name="_dgap_form_name"], [name="full_name"]').first().val() || '').trim();
         const customerEmail = ($('[name="_dgap_form_email"], [name="email"]').first().val() || '').trim();
         const dialCode      = ($('[name="phone_dial_code"]').first().val() || '').trim();
         const phoneNum      = ($('[name="_dgap_form_phone"], [name="phone"]').first().val() || '').trim();

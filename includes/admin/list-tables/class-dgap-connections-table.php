@@ -13,9 +13,10 @@ class DGAP_Connections_Table extends WP_List_Table {
 		return [
 			'cb'           => '<input type="checkbox" />',
 			'location'     => esc_html__( 'Location', 'digent-appointments' ),
-			'worker'        => esc_html__( 'Worker', 'digent-appointments' ),
+			'worker'       => esc_html__( 'Worker', 'digent-appointments' ),
 			'service'      => esc_html__( 'Service', 'digent-appointments' ),
 			'availability' => esc_html__( 'Availability', 'digent-appointments' ),
+			'break_time'   => esc_html__( 'Break Time', 'digent-appointments' ),
 			'status'       => esc_html__( 'Status', 'digent-appointments' ),
 			'actions'      => esc_html__( 'Actions', 'digent-appointments' ),
 		];
@@ -148,6 +149,41 @@ class DGAP_Connections_Table extends WP_List_Table {
 		}
 
 		return implode( '', $lines );
+	}
+
+	public function column_break_time( $item ) {
+		if ( empty( $item['availability'] ) ) {
+			return '<span class="dgap-muted">—</span>';
+		}
+
+		$data = json_decode( $item['availability'], true );
+		if ( empty( $data ) || ! is_array( $data ) ) {
+			return '<span class="dgap-muted">—</span>';
+		}
+
+		$breaks = [];
+		foreach ( $data as $day_info ) {
+			if ( isset( $day_info['status'] ) && 'open' === $day_info['status'] && ! empty( $day_info['breaks'] ) && is_array( $day_info['breaks'] ) ) {
+				$breaks = $day_info['breaks'];
+				break;
+			}
+		}
+
+		if ( empty( $breaks ) ) {
+			return '<span class="dgap-muted">—</span>';
+		}
+
+		$parts = [];
+		foreach ( $breaks as $br ) {
+			if ( empty( $br['start'] ) || empty( $br['end'] ) ) {
+				continue;
+			}
+			$parts[] = esc_html(
+				$this->format_time_display( $br['start'] ) . ' – ' . $this->format_time_display( $br['end'] )
+			);
+		}
+
+		return ! empty( $parts ) ? implode( '<br>', $parts ) : '<span class="dgap-muted">—</span>';
 	}
 
 	public function column_status( $item ) {

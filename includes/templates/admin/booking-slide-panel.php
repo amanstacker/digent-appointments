@@ -51,13 +51,8 @@
 				<h3><?php esc_html_e( 'Customer Details', 'digent-appointments' ); ?></h3>
 
 				<p>
-					<label><?php esc_html_e( 'First Name', 'digent-appointments' ); ?></label>
-					<input type="text" name="first_name" required>
-				</p>
-
-				<p>
-					<label><?php esc_html_e( 'Last Name', 'digent-appointments' ); ?></label>
-					<input type="text" name="last_name" required>
+					<label><?php esc_html_e( 'Full Name', 'digent-appointments' ); ?></label>
+					<input type="text" name="full_name" required>
 				</p>
 
 				<p>

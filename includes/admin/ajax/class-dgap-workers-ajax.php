@@ -73,10 +73,10 @@ class DGAP_Workers_Ajax {
 		/* ===============================
 		* Mandatory Field Validation
 		* =============================== */
-		if ( empty( $data['first_name'] ) ) {
+		if ( empty( $data['full_name'] ) ) {
 			wp_send_json_error(
 				[
-					'message' => esc_html__( 'First name is required.', 'digent-appointments' ),
+					'message' => esc_html__( 'Full name is required.', 'digent-appointments' ),
 				]
 			);
 		}
@@ -143,8 +143,7 @@ class DGAP_Workers_Ajax {
 		}
 
 		$payload = [
-			'first_name'      => sanitize_text_field( $data['first_name'] ),
-			'last_name'       => sanitize_text_field( $data['last_name'] ?? '' ),
+			'full_name'       => sanitize_text_field( $data['full_name'] ),
 			'email'           => sanitize_email( $data['email'] ),
 			'phone'           => sanitize_text_field( $phone ),
 			'phone_dial_code' => sanitize_text_field( $phone_dial_code ),

@@ -28,7 +28,7 @@ class DGAP_Workers_Table extends WP_List_Table {
 	}
 
 	public function column_name( $item ) {
-		$name = trim( ( $item['first_name'] ?? '' ) . ' ' . ( $item['last_name'] ?? '' ) );
+		$name = trim( (string) ( $item['full_name'] ?? '' ) );
 
 		return sprintf(
 			'<a href="#" class="dgap-edit dgap-row-edit-link" data-entity="worker" data-title="%2$s" data-id="%1$d"><strong class="dgap-location-title">%3$s</strong></a>',

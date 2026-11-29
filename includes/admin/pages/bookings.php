@@ -21,7 +21,7 @@ $filter_locations = $wpdb->get_results( "SELECT id, name FROM {$wpdb->prefix}dga
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $filter_services  = $wpdb->get_results( "SELECT id, name FROM {$wpdb->prefix}dgap_services ORDER BY name ASC", ARRAY_A );
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-$filter_worker     = $wpdb->get_results( "SELECT id, first_name, last_name FROM {$wpdb->prefix}dgap_workers ORDER BY first_name ASC", ARRAY_A );
+$filter_worker     = $wpdb->get_results( "SELECT id, full_name FROM {$wpdb->prefix}dgap_workers ORDER BY full_name ASC", ARRAY_A );
 ?>
 
 <div class="dgap-top-strip">
@@ -141,7 +141,7 @@ $filter_worker     = $wpdb->get_results( "SELECT id, first_name, last_name FROM 
 								<option value=""><?php esc_html_e( 'All Worker', 'digent-appointments' ); ?></option>
 								<?php foreach ( $filter_worker as $st ) : ?>
 									<option value="<?php echo esc_attr( $st['id'] ); ?>" <?php selected( $filters['worker_id'], (int) $st['id'] ); ?>>
-										<?php echo esc_html( trim( $st['first_name'] . ' ' . $st['last_name'] ) ); ?>
+										<?php echo esc_html( trim( $st['full_name'] ) ); ?>
 									</option>
 								<?php endforeach; ?>
 							</select>

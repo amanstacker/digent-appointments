@@ -40,10 +40,10 @@ class DGAP_Booking_Repo {
 			"
 			SELECT 
 				b.*,
-				CONCAT_WS(' ', c.first_name, c.last_name) AS customer_name,
+				c.full_name AS customer_name,
 				l.name AS location_name,
 				s.name AS service_name,
-				CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+				st.full_name AS worker_name
 			FROM {$wpdb->prefix}dgap_bookings b
 			LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 			LEFT JOIN {$wpdb->prefix}dgap_locations l ON l.id = b.location_id
@@ -103,7 +103,7 @@ class DGAP_Booking_Repo {
 
 		if ( ! empty( $filters['s'] ) ) {
 			$search   = '%' . $wpdb->esc_like( sanitize_text_field( $filters['s'] ) ) . '%';
-			$where[]  = "(CONCAT_WS(' ', c.first_name, c.last_name) LIKE %s OR c.email LIKE %s OR s.name LIKE %s OR CAST(b.id AS CHAR) LIKE %s)";
+			$where[]  = "(c.full_name LIKE %s OR c.email LIKE %s OR s.name LIKE %s OR CAST(b.id AS CHAR) LIKE %s)";
 			$params[] = $search;
 			$params[] = $search;
 			$params[] = $search;
@@ -115,11 +115,11 @@ class DGAP_Booking_Repo {
 		$sql = "
 			SELECT 
 				b.*,
-				CONCAT_WS(' ', c.first_name, c.last_name) AS customer_name,
+				c.full_name AS customer_name,
 				c.email AS customer_email,
 				l.name AS location_name,
 				s.name AS service_name,
-				CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+				st.full_name AS worker_name
 			FROM {$wpdb->prefix}dgap_bookings b
 			LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 			LEFT JOIN {$wpdb->prefix}dgap_locations l ON l.id = b.location_id
@@ -154,14 +154,13 @@ class DGAP_Booking_Repo {
 				"
 				SELECT 
 					b.*,
-					c.first_name,
-					c.last_name,
+					c.full_name,
 					c.email,
 					c.phone,
 					c.phone_dial_code,
 					l.name AS location_name,
 					s.name AS service_name,
-					CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+					st.full_name AS worker_name
 				FROM {$wpdb->prefix}dgap_bookings b
 				LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 				LEFT JOIN {$wpdb->prefix}dgap_locations l ON l.id = b.location_id
@@ -302,9 +301,9 @@ class DGAP_Booking_Repo {
 				b.end_time,
 				b.status,
 				b.price,
-				CONCAT_WS(' ', c.first_name, c.last_name) AS customer_name,
+				c.full_name AS customer_name,
 				s.name AS service_name,
-				CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+				st.full_name AS worker_name
 			FROM {$wpdb->prefix}dgap_bookings b
 			LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 			LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = b.service_id
@@ -405,7 +404,7 @@ class DGAP_Booking_Repo {
 		return $wpdb->get_row(
 			$wpdb->prepare(
 				"
-				SELECT s.location_id, s.worker_id, l.name AS location_name, CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+				SELECT s.location_id, s.worker_id, l.name AS location_name, st.full_name AS worker_name
 				FROM {$wpdb->prefix}dgap_connections s
 				INNER JOIN {$wpdb->prefix}dgap_locations l ON l.id = s.location_id
 				INNER JOIN {$wpdb->prefix}dgap_workers st ON st.id = s.worker_id
@@ -679,8 +678,7 @@ class DGAP_Booking_Repo {
 			$wpdb->prefix . 'dgap_customers',
 			[
 				'user_id'         => $data['user_id'],
-				'first_name'      => $data['first_name'],
-				'last_name'       => $data['last_name'],
+				'full_name'       => $data['full_name'],
 				'email'           => $data['email'],
 				'phone_dial_code' => $data['phone_dial_code'],
 				'phone'           => $data['phone'],
@@ -768,7 +766,7 @@ class DGAP_Booking_Repo {
 					b.*,
 					l.name AS location_name,
 					s.name AS service_name,
-					CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+					st.full_name AS worker_name
 				FROM {$wpdb->prefix}dgap_bookings b
 				LEFT JOIN {$wpdb->prefix}dgap_locations l ON l.id = b.location_id
 				LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = b.service_id

@@ -48,13 +48,7 @@
 						<option value=""><?php esc_html_e( '-- Select Worker --', 'digent-appointments' ); ?></option>
 						<?php foreach ( DGAP_Worker_Repo::get_all() as $dgap_workers ) : ?>
 							<option value="<?php echo esc_attr( $dgap_workers['id'] ); ?>">
-								<?php
-									$dgap_full_name = $dgap_workers['first_name'];
-									if ( ! empty( $dgap_workers['last_name'] ) ) {
-										$dgap_full_name .= ' ' . $dgap_workers['last_name'];
-									}
-									echo esc_html( $dgap_full_name );
-								?>
+								<?php echo esc_html( trim( (string) ( $dgap_workers['full_name'] ?? '' ) ) ); ?>
 							</option>
 						<?php endforeach; ?>
 					</select>
@@ -160,6 +154,17 @@
 				</button>
 			</div>
 		</div>
+	</div>
+
+	<!-- Breaks -->
+	<div class="dgap-break-box">
+		<label><?php esc_html_e( 'Break Time', 'digent-appointments' ); ?></label>
+
+		<!-- Break rows will be added here dynamically -->
+
+		<button type="button" class="button button-small dgap-add-break">
+			+ <?php esc_html_e( 'Add Break', 'digent-appointments' ); ?>
+		</button>
 	</div>
 
 	<!-- Capacity -->

@@ -47,13 +47,8 @@
 		<h3><?php esc_html_e( 'Your Information', 'digent-appointments' ); ?></h3>
 
 		<div class="dgap-form-row">
-			<label for="dgap-first-name"><?php esc_html_e( 'First Name', 'digent-appointments' ); ?></label>
-			<input type="text" id="dgap-first-name" name="first_name" required>
-		</div>
-
-		<div class="dgap-form-row">
-			<label for="dgap-last-name"><?php esc_html_e( 'Last Name', 'digent-appointments' ); ?></label>
-			<input type="text" id="dgap-last-name" name="last_name">
+			<label for="dgap-full-name"><?php esc_html_e( 'Full Name', 'digent-appointments' ); ?></label>
+			<input type="text" id="dgap-full-name" name="full_name" required>
 		</div>
 
 		<div class="dgap-form-row">

@@ -67,7 +67,7 @@ class DGAP_Connections_Repo {
 
 		if ( ! empty( $filters['s'] ) ) {
 			$search   = '%' . $wpdb->esc_like( sanitize_text_field( $filters['s'] ) ) . '%';
-			$where[]  = "(l.name LIKE %s OR srv.name LIKE %s OR CONCAT_WS(' ', st.first_name, st.last_name) LIKE %s)";
+			$where[]  = "(l.name LIKE %s OR srv.name LIKE %s OR st.full_name LIKE %s)";
 			$params[] = $search;
 			$params[] = $search;
 			$params[] = $search;
@@ -79,7 +79,7 @@ class DGAP_Connections_Repo {
 				s.*,
 				l.name AS location_name,
 				srv.name AS service_name,
-				CONCAT_WS(' ', st.first_name, st.last_name) AS worker_name
+				st.full_name AS worker_name
 			FROM " . self::table() . " s
 			LEFT JOIN {$wpdb->prefix}dgap_locations l ON s.location_id = l.id
 			LEFT JOIN {$wpdb->prefix}dgap_services srv ON s.service_id = srv.id

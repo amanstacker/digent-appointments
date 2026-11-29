@@ -438,8 +438,7 @@ class DGAP_Bookings_Ajax {
 			$customer_id = DGAP_Booking_Repo::get_or_create_customer(
 				[
 					'user_id'         => ! empty( $data['user_id'] ) ? (int) $data['user_id'] : null,
-					'first_name'      => sanitize_text_field( $data['first_name'] ?? '' ),
-					'last_name'       => sanitize_text_field( $data['last_name'] ?? '' ),
+					'full_name'       => sanitize_text_field( $data['full_name'] ?? '' ),
 					'email'           => sanitize_email( $data['email'] ?? '' ),
 					'phone_dial_code' => sanitize_text_field( $data['phone_dial_code'] ?? '' ),
 					'phone'           => sanitize_text_field( $data['phone'] ?? '' ),
@@ -485,9 +484,8 @@ class DGAP_Bookings_Ajax {
 				$payload,
 				[
 					'booking_id'    => (int) $result,
-					'first_name'    => sanitize_text_field( $data['first_name'] ?? '' ),
-					'last_name'     => sanitize_text_field( $data['last_name'] ?? '' ),
-					'customer_name' => trim( sanitize_text_field( ( $data['first_name'] ?? '' ) . ' ' . ( $data['last_name'] ?? '' ) ) ),
+					'full_name'     => sanitize_text_field( $data['full_name'] ?? '' ),
+					'customer_name' => sanitize_text_field( $data['full_name'] ?? '' ),
 					'email'         => sanitize_email( $data['email'] ?? '' ),
 					'phone'         => trim( sanitize_text_field( ( $data['phone_dial_code'] ?? '' ) . ' ' . ( $data['phone'] ?? '' ) ) ),
 				]

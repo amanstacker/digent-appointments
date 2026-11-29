@@ -57,7 +57,7 @@ class DGAP_Worker_Repo {
 
 		if ( ! empty( $filters['s'] ) ) {
 			$search   = '%' . $wpdb->esc_like( sanitize_text_field( $filters['s'] ) ) . '%';
-			$where[]  = "(CONCAT_WS(' ', first_name, last_name) LIKE %s OR email LIKE %s OR phone LIKE %s)";
+			$where[]  = "(full_name LIKE %s OR email LIKE %s OR phone LIKE %s)";
 			$params[] = $search;
 			$params[] = $search;
 			$params[] = $search;
@@ -104,8 +104,7 @@ class DGAP_Worker_Repo {
 		$result = $wpdb->insert(
 			self::table(),
 			[
-				'first_name'     => $data['first_name'],
-				'last_name'      => $data['last_name'],
+				'full_name'      => $data['full_name'],
 				'email'          => $data['email'],
 				'phone_dial_code'=> $data['phone_dial_code'],
 				'phone'          => $data['phone'],
@@ -114,8 +113,7 @@ class DGAP_Worker_Repo {
 				'status'         => $data['status'],
 			],
 			[
-				'%s', // first_name
-				'%s', // last_name
+				'%s', // full_name
 				'%s', // email
 				'%s', // phone_dial_code
 				'%s', // phone
@@ -145,8 +143,7 @@ class DGAP_Worker_Repo {
 		$result = $wpdb->update(
 			self::table(),
 			[
-				'first_name'     => $data['first_name'],
-				'last_name'      => $data['last_name'],
+				'full_name'      => $data['full_name'],
 				'email'          => $data['email'],
 				'phone_dial_code'=> $data['phone_dial_code'],
 				'phone'          => $data['phone'],
@@ -156,8 +153,7 @@ class DGAP_Worker_Repo {
 			],
 			[ 'id' => $id ],
 			[
-				'%s', // first_name
-				'%s', // last_name
+				'%s', // full_name
 				'%s', // email
 				'%s', // phone_dial_code
 				'%s', // phone
@@ -260,21 +256,20 @@ class DGAP_Worker_Repo {
 		if ( $search ) {
 			$like  = '%' . $wpdb->esc_like( $search ) . '%';
 			$where .= $wpdb->prepare(
-				" AND ( first_name LIKE %s OR last_name LIKE %s )",
-				$like,
+				" AND full_name LIKE %s",
 				$like
 			);
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . self::table() . " WHERE {$where}" );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$results = $wpdb->get_results( $wpdb->prepare( "SELECT id, first_name, last_name FROM " . self::table() . " WHERE {$where} ORDER BY first_name ASC LIMIT %d OFFSET %d", $limit, $offset ), ARRAY_A );
+		$results = $wpdb->get_results( $wpdb->prepare( "SELECT id, full_name FROM " . self::table() . " WHERE {$where} ORDER BY full_name ASC LIMIT %d OFFSET %d", $limit, $offset ), ARRAY_A );
 
 		return [
 			'items' => array_map( function ( $row ) {
 				return [
 					'id'   => (int) $row['id'],
-					'text' => trim( $row['first_name'] . ' ' . $row['last_name'] ),
+					'text' => trim( $row['full_name'] ),
 				];
 			}, $results ),
 			'more'  => ( $offset + $limit ) < $total,

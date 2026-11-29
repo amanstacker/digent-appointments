@@ -181,13 +181,48 @@ class DGAP_Connections_Ajax {
 			);
 		}
 
-		$start_24 = gmdate( 'H:i', strtotime( $start_raw ) );
-		$end_24   = gmdate( 'H:i', strtotime( $end_raw ) );
+		$start_24 = gmdate( 'H:i', strtotime( $start_raw . ' UTC' ) );
+		$end_24   = gmdate( 'H:i', strtotime( $end_raw . ' UTC' ) );
 
-		if ( strtotime( $end_24 ) <= strtotime( $start_24 ) ) {
+		if ( strtotime( $end_24 . ' UTC' ) <= strtotime( $start_24 . ' UTC' ) ) {
 			wp_send_json_error(
 				[ 'message' => esc_html__( 'Ending time must be later than starting time.', 'digent-appointments' ) ]
 			);
+		}
+
+		$raw_breaks = is_array( $data['breaks'] ?? null ) ? $data['breaks'] : [];
+		foreach ( $raw_breaks as $raw_br ) {
+			if ( ! is_array( $raw_br ) ) {
+				continue;
+			}
+			$r_start = trim( sanitize_text_field( $raw_br['start'] ?? '' ) );
+			$r_end   = trim( sanitize_text_field( $raw_br['end'] ?? '' ) );
+			if ( '' === $r_start && '' === $r_end ) {
+				continue;
+			}
+			if ( ! preg_match( $time_pattern, $r_start ) || ! preg_match( $time_pattern, $r_end ) ) {
+				wp_send_json_error(
+					[ 'message' => esc_html__( 'Please enter valid break start and end times (e.g. 13:00 or 01:00 PM).', 'digent-appointments' ) ]
+				);
+			}
+		}
+
+		$sanitized_breaks = dgap_sanitize_breaks( $raw_breaks );
+		$avail_start_ts   = strtotime( $start_24 . ' UTC' );
+		$avail_end_ts     = strtotime( $end_24 . ' UTC' );
+		foreach ( $sanitized_breaks as $br ) {
+			$br_start = strtotime( $br['start'] . ' UTC' );
+			$br_end   = strtotime( $br['end'] . ' UTC' );
+			if ( ! $br_start || ! $br_end || $br_end <= $br_start ) {
+				wp_send_json_error(
+					[ 'message' => esc_html__( 'Break end time must be later than break start time.', 'digent-appointments' ) ]
+				);
+			}
+			if ( $br_start < $avail_start_ts || $br_end > $avail_end_ts ) {
+				wp_send_json_error(
+					[ 'message' => esc_html__( 'Break times must be within availability start and end times.', 'digent-appointments' ) ]
+				);
+			}
 		}
 
 		foreach ( $days as $key => $day ) {
@@ -197,7 +232,7 @@ class DGAP_Connections_Ajax {
 					'status' => 'open',
 					'open'   => $start_24,
 					'close'  => $end_24,
-					'breaks' => dgap_sanitize_breaks( $data['breaks'] ?? [] )
+					'breaks' => $sanitized_breaks,
 				];
 			} else {
 				$availability[ $day ] = [

@@ -48,6 +48,32 @@ class DGAP_Slot_Generator {
 			return $slots;
 		}
 
+		// Connection date range & weekly repeat interval check
+		$date_start = trim( (string) ( $schedule['date_start'] ?? '' ) );
+		$date_end   = trim( (string) ( $schedule['date_end'] ?? '' ) );
+		if ( '' !== $date_start && $date < $date_start ) {
+			return $slots;
+		}
+		if ( '' !== $date_end && $date > $date_end ) {
+			return $slots;
+		}
+
+		$repeat_interval = max( 1, absint( $schedule['repeat_interval'] ?? 1 ) );
+		if ( $repeat_interval > 1 && '' !== $date_start ) {
+			$start_ts      = strtotime( $date_start . ' UTC' );
+			$target_ts     = strtotime( $date . ' UTC' );
+			if ( $start_ts && $target_ts ) {
+				$start_dow     = (int) gmdate( 'N', $start_ts ) - 1;
+				$target_dow    = (int) gmdate( 'N', $target_ts ) - 1;
+				$start_monday  = $start_ts - ( $start_dow * DAY_IN_SECONDS );
+				$target_monday = $target_ts - ( $target_dow * DAY_IN_SECONDS );
+				$weeks_diff    = (int) round( ( $target_monday - $start_monday ) / WEEK_IN_SECONDS );
+				if ( $weeks_diff < 0 || ( $weeks_diff % $repeat_interval ) !== 0 ) {
+					return $slots;
+				}
+			}
+		}
+
 		$advanced_days = absint( $service['advanced_booking'] ?? 0 );
 		if ( $advanced_days > 0 ) {
 			$min_date = gmdate( 'Y-m-d', strtotime( $today_str . ' +' . $advanced_days . ' days' ) );
@@ -92,44 +118,6 @@ class DGAP_Slot_Generator {
 		}
 
 		$breaks = is_array( $day['breaks'] ?? null ) ? $day['breaks'] : [];
-
-		// Intersect with Location business hours & breaks
-		$location_id = absint( $schedule['location_id'] ?? 0 );
-		if ( $location_id > 0 ) {
-			global $wpdb;
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Request-specific location hours check.
-			$loc_hours_raw = $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT business_hours FROM {$wpdb->prefix}dgap_locations WHERE id = %d AND status = 1",
-					$location_id
-				)
-			);
-			$loc_hours = $loc_hours_raw ? json_decode( $loc_hours_raw, true ) : null;
-			if ( is_array( $loc_hours ) && isset( $loc_hours[ $day_key ] ) ) {
-				$loc_day = $loc_hours[ $day_key ];
-				if ( empty( $loc_day['status'] ) || 'open' !== $loc_day['status'] ) {
-					return $slots;
-				}
-				if ( ! empty( $loc_day['open'] ) ) {
-					$loc_open = strtotime( $date . ' ' . $loc_day['open'] );
-					if ( $loc_open && $loc_open > $day_start ) {
-						$day_start = $loc_open;
-					}
-				}
-				if ( ! empty( $loc_day['close'] ) ) {
-					$loc_close = strtotime( $date . ' ' . $loc_day['close'] );
-					if ( $loc_close && $loc_close < $day_end ) {
-						$day_end = $loc_close;
-					}
-				}
-				if ( $day_start >= $day_end ) {
-					return $slots;
-				}
-				if ( ! empty( $loc_day['breaks'] ) && is_array( $loc_day['breaks'] ) ) {
-					$breaks = array_merge( $breaks, $loc_day['breaks'] );
-				}
-			}
-		}
 
 		// Respect active Worker & Service Vacations on this date
 		$worker_id = absint( $schedule['worker_id'] ?? 0 );

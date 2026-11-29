@@ -349,14 +349,7 @@ class DGAP_Email_Notification {
         if ( ! empty( $data['worker_id'] ) ) { 
             $worker_data             =   DGAP_Worker_Repo::get( absint( $data['worker_id'] ) );
             if ( ! empty( $worker_data ) && is_array( $worker_data ) ) {
-                $worker_name         =   '';
-                if ( isset( $worker_data['first_name'] ) ) {
-                    $worker_name     .=   $worker_data['first_name'] . ' ';
-                }
-                if ( isset( $worker_data['last_name'] ) ) {
-                    $worker_name     .=   $worker_data['last_name'];
-                }
-                $worker_name         =   trim( $worker_name );
+                $worker_name         =   trim( (string) ( $worker_data['full_name'] ?? '' ) );
                 if ( ! empty( $worker_data['email'] ) ) {
                     $worker_email    =   $worker_data['email'];
                 }
@@ -376,8 +369,7 @@ class DGAP_Email_Notification {
             }
         }
         
-        $first_name                 =   isset( $data['first_name'] ) ? $data['first_name'] : '';
-        $last_name                  =   isset( $data['last_name'] ) ? $data['last_name'] : '';
+        $full_name                  =   isset( $data['full_name'] ) ? $data['full_name'] : ( $data['customer_name'] ?? '' );
 
         $start_time                 =   isset( $data['start_time'] ) ? trim( (string) $data['start_time'] ) : '';
         $end_time                   =   isset( $data['end_time'] ) ? trim( (string) $data['end_time'] ) : '';
@@ -412,7 +404,7 @@ class DGAP_Email_Notification {
         }
 
         $data['booking_id']         =   $booking_id ?: '';
-        $data['customer_name']      =   trim( $first_name . ' ' . $last_name );
+        $data['customer_name']      =   trim( (string) $full_name );
         $data['customer_email']     =   isset( $data['email'] ) ? $data['email'] : '';
         $data['customer_phone']     =   isset( $data['phone'] ) ? $data['phone'] : '';
         $data['service_name']       =   $service;

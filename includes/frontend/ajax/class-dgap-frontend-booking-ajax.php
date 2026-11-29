@@ -196,8 +196,7 @@ class DGAP_Frontend_Booking_Ajax {
 		// ------------------------------
 
 		$data = [
-			'first_name'      => sanitize_text_field( wp_unslash( $_POST['_dgap_form_name'] ?? '' ) ),
-			'last_name'       => sanitize_text_field( wp_unslash( $_POST['last_name'] ?? '' ) ),
+			'full_name'       => sanitize_text_field( wp_unslash( $_POST['_dgap_form_name'] ?? ( $_POST['full_name'] ?? '' ) ) ),
 			'email'           => sanitize_email( wp_unslash( $_POST['_dgap_form_email'] ?? '' ) ),
 			'phone'           => sanitize_text_field( wp_unslash( $_POST['_dgap_form_phone'] ?? '' ) ),
 			'phone_dial_code' => sanitize_text_field( wp_unslash( $_POST['phone_dial_code'] ?? '' ) ),
@@ -245,7 +244,7 @@ class DGAP_Frontend_Booking_Ajax {
 		// ------------------------------
 		$missing = [];
 
-		if ( ! $data['first_name'] )   $missing[] = esc_html__( 'First Name', 'digent-appointments');
+		if ( ! $data['full_name'] )    $missing[] = esc_html__( 'Full Name', 'digent-appointments');
 		if ( ! $data['email'] )        $missing[] = esc_html__( 'Email', 'digent-appointments');
 		if ( ! $data['location_id'] )  $missing[] = esc_html__( 'Location', 'digent-appointments');
 		if ( ! $data['service_id'] )   $missing[] = esc_html__( 'Service', 'digent-appointments');
@@ -406,7 +405,7 @@ class DGAP_Frontend_Booking_Ajax {
 		// 5. Block URLs/links in name & notes
 		$block_urls = ! isset( $adv_settings['block_urls_in_fields'] ) || 1 === (int) $adv_settings['block_urls_in_fields'];
 		if ( $block_urls ) {
-			$text_to_check = implode( ' ', [ $data['first_name'], $data['last_name'], $data['notes'] ] );
+			$text_to_check = implode( ' ', [ $data['full_name'], $data['notes'] ] );
 			if ( preg_match( '/(?:https?:\/\/|www\.)\S+/i', $text_to_check ) ) {
 				wp_send_json_error( esc_html__( 'Links or URLs are not allowed in name or notes fields.', 'digent-appointments' ) );
 			}

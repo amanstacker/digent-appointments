@@ -72,7 +72,7 @@ class DGAP_Customers_Ajax {
 		wp_send_json_success( [
 			'customer'            => [
 				'id'    => (int) $customer['id'],
-				'name'  => trim( ( $customer['first_name'] ?? '' ) . ' ' . ( $customer['last_name'] ?? '' ) ),
+				'name'  => trim( (string) ( $customer['full_name'] ?? '' ) ),
 				'email' => $customer['email'] ?? '',
 				'phone' => trim( ( $customer['phone_dial_code'] ?? '' ) . ' ' . ( $customer['phone'] ?? '' ) ),
 			],
@@ -106,8 +106,7 @@ class DGAP_Customers_Ajax {
 		parse_str( wp_unslash( $_POST['data'] ), $data );
 
 		$id              = absint( $data['id'] ?? 0 );
-		$first_name      = sanitize_text_field( $data['first_name'] ?? '' );
-		$last_name       = sanitize_text_field( $data['last_name'] ?? '' );
+		$full_name       = sanitize_text_field( $data['full_name'] ?? '' );
 		$email           = sanitize_email( $data['email'] ?? '' );
 		$phone_dial_code = sanitize_text_field( $data['phone_dial_code'] ?? '+91' );
 		$phone           = sanitize_text_field( $data['phone'] ?? '' );
@@ -119,9 +118,9 @@ class DGAP_Customers_Ajax {
 		/* ===============================
 		* Mandatory Validation
 		* =============================== */
-		if ( empty( $first_name ) ) {
+		if ( empty( $full_name ) ) {
 			wp_send_json_error(
-				[ 'message' => esc_html__( 'First name is required.', 'digent-appointments' ) ]
+				[ 'message' => esc_html__( 'Full name is required.', 'digent-appointments' ) ]
 			);
 		}
 
@@ -140,8 +139,7 @@ class DGAP_Customers_Ajax {
 		$customer_data = [
 			'user_id'         => $user_id,
 			'email'           => $email,
-			'first_name'      => $first_name,
-			'last_name'       => $last_name,
+			'full_name'       => $full_name,
 			'phone_dial_code' => $phone_dial_code,
 			'phone'           => $phone,
 			'notes'           => $notes,
@@ -278,7 +276,7 @@ class DGAP_Customers_Ajax {
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" );
 
-		fputcsv( $out, [ 'ID', 'First Name', 'Last Name', 'Email', 'Phone', 'Notes', 'Status', 'Created At' ], ',', '"', '\\' );
+		fputcsv( $out, [ 'ID', 'Full Name', 'Email', 'Phone', 'Notes', 'Status', 'Created At' ], ',', '"', '\\' );
 
 		$safe_cell = static function ( $val ) {
 			$val = (string) $val;
@@ -294,8 +292,7 @@ class DGAP_Customers_Ajax {
 				$out,
 				[
 					(int) ( $r['id'] ?? 0 ),
-					$safe_cell( $r['first_name'] ?? '' ),
-					$safe_cell( $r['last_name'] ?? '' ),
+					$safe_cell( $r['full_name'] ?? '' ),
 					$safe_cell( $r['email'] ?? '' ),
 					$safe_cell( $phone ),
 					$safe_cell( $r['notes'] ?? '' ),

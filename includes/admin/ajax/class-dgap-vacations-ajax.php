@@ -170,7 +170,7 @@ class DGAP_Vacations_Ajax {
 				if ( $worker ) {
 					$labels[] = [
 						'id'   => $eid,
-						'text' => trim( $worker['first_name'] . ' ' . $worker['last_name'] ),
+						'text' => trim( $worker['full_name'] ),
 					];
 				}
 			}

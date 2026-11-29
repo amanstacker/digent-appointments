@@ -98,13 +98,14 @@ class DGAP_Admin {
         wp_enqueue_media();
         wp_enqueue_script( 'jquery-ui-datepicker' );
         
-        $ver = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? time() : DGAP_VERSION;
+        $css_ver = filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/css/dgap-admin.css' );
+        $js_ver  = filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/js/dgap-admin.js' );
         
         wp_enqueue_style(
             'dgap-admin',
             DGAP_PLUGIN_DIR_URL . 'assets/admin/css/dgap-admin.css',
             [],
-            $ver
+            $css_ver
         );
 
         wp_enqueue_script(
@@ -119,7 +120,7 @@ class DGAP_Admin {
             'dgap-admin',
             DGAP_PLUGIN_DIR_URL . 'assets/admin/js/dgap-admin.js',
             ['jquery', 'dgap-admin-functions'],
-            $ver,
+            $js_ver,
             true
         );
                         
