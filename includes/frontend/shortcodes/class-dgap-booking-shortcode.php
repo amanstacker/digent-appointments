@@ -17,7 +17,13 @@ class DGAP_Booking_Shortcode {
 	 * Render the booking form
 	 */
 	public function render_form( $atts = [] ) {        
-		
+		if ( ! is_admin() ) {
+			$in_post_content = in_the_loop() || doing_filter( 'the_content' );
+			if ( $in_post_content && ( ! is_singular() || ( get_the_ID() && get_queried_object_id() && (int) get_the_ID() !== (int) get_queried_object_id() ) ) ) {
+				return '';
+			}
+		}
+
 		$atts = shortcode_atts( [ 'id' => 0 ], $atts, 'dgap_booking_form' );
         $id   = absint( $atts['id'] );
 

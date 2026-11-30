@@ -21,6 +21,13 @@ class DGAP_Calendar_Shortcode {
 	 * @return string
 	 */
 	public function render( $atts = [] ) {
+		if ( ! is_admin() ) {
+			$in_post_content = in_the_loop() || doing_filter( 'the_content' );
+			if ( $in_post_content && ( ! is_singular() || ( get_the_ID() && get_queried_object_id() && (int) get_the_ID() !== (int) get_queried_object_id() ) ) ) {
+				return '';
+			}
+		}
+
 		self::$instance_count++;
 		$instance_id = 'dgap-fc-frontend-' . self::$instance_count;
 
