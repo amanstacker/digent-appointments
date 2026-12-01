@@ -192,7 +192,22 @@ class DGAP_Settings_Sections {
 				'id'          => 'show_price',
 				'tab'         => 'general',
 				'default'     => 1,
-				'description' => __( 'Display service prices on the public booking form and service dropdown.', 'digent-appointments' ),
+				'description' => __( 'Display service prices on the public booking form and booking overview.', 'digent-appointments' ),
+			]
+		);
+
+		add_settings_field(
+			'show_price_in_dropdown',
+			esc_html__( 'Price in Service Dropdown', 'digent-appointments' ),
+			[ 'DGAP_Settings_Fields', 'toggle' ],
+			'dgap_general_display',
+			'dgap_general_display',
+			[
+				'id'          => 'show_price_in_dropdown',
+				'tab'         => 'general',
+				'default'     => 0,
+				'class'       => 'dgap-sub-setting dgap-price-child-row',
+				'description' => __( 'Append the service price next to each service name inside the Service dropdown.', 'digent-appointments' ),
 			]
 		);
 

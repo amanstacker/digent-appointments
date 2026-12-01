@@ -297,15 +297,19 @@ jQuery(function ($) {
             _dgap_nonce: dgap_frontend._dgap_frontend_nonce
         }, function (res) {
             if (res.success) {
-                const showPrice    = dgap_frontend.show_price !== false;
-                const showDecimals = dgap_frontend.show_decimals !== false;
-                const sym          = dgap_frontend.currency_symbol || '$';
+                const sp = dgap_frontend.show_price;
+                const spdd = dgap_frontend.show_price_in_dropdown;
+                const sd = dgap_frontend.show_decimals;
+                const showPrice           = !(sp === false || sp === 0 || sp === '0' || sp === '' || sp === null || sp === undefined);
+                const showPriceInDropdown = showPrice && !(spdd === false || spdd === 0 || spdd === '0' || spdd === '' || spdd === null || spdd === undefined);
+                const showDecimals        = !(sd === false || sd === 0 || sd === '0' || sd === '' || sd === null || sd === undefined);
+                const sym                 = dgap_frontend.currency_symbol || '$';
 
                 $.each(res.data, function (_, srv) {
                     const num = parseFloat(srv.price || 0);
                     const dec = (!showDecimals && Math.floor(num) === num) ? 0 : 2;
-                    const priceStr = sym + num.toFixed(dec);
-                    const label = showPrice ? `${srv.name} - ${priceStr}` : srv.name;
+                    const priceStr = showPrice ? (sym + num.toFixed(dec)) : '';
+                    const label = showPriceInDropdown ? `${srv.name} - ${priceStr}` : srv.name;
 
                     $('#dgap-service').append(
                         `<option value="${srv.id}" data-price="${priceStr}">${label}</option>`
@@ -614,7 +618,9 @@ jQuery(function ($) {
         const location  = optText($locOpt);
         const service   = optText($srvOpt);
         const worker    = optText($stfOpt);
-        const price     = service ? ($srvOpt.data('price') || (service.indexOf(' - ') !== -1 ? service.split(' - ').pop() : '')) : '';
+        const sp        = dgap_frontend.show_price;
+        const showPrice = !(sp === false || sp === 0 || sp === '0' || sp === '' || sp === null || sp === undefined);
+        const price     = (showPrice && service) ? ($srvOpt.data('price') || (service.indexOf(' - ') !== -1 ? service.split(' - ').pop() : '')) : '';
         const dateHuman = formatDateHuman(selectedDate);
         const timeRange = selectedSlotStart
             ? `${formatTimeHuman(selectedSlotStart)}${selectedSlotEnd ? ' – ' + formatTimeHuman(selectedSlotEnd) : ''}`
@@ -1151,7 +1157,9 @@ jQuery(function ($) {
 
         const $srvOpt = $('#dgap-service option:selected');
         const serviceText = ($srvOpt.length && $srvOpt.val() && !$srvOpt.data('placeholder')) ? $srvOpt.text().trim() : '';
-        const priceText   = serviceText
+        const sp          = dgap_frontend.show_price;
+        const showPrice   = !(sp === false || sp === 0 || sp === '0' || sp === '' || sp === null || sp === undefined);
+        const priceText   = (showPrice && serviceText)
             ? (String($srvOpt.data('price') || '').trim() || (serviceText.indexOf(' - ') !== -1 ? serviceText.split(' - ').pop().trim() : ''))
             : '';
 

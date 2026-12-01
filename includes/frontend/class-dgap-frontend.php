@@ -114,21 +114,23 @@ class DGAP_Frontend {
 		// Localize AJAX URL
 
 		$general_settings = get_option( 'dgap_general_settings', [] );
-		$show_price       = isset( $general_settings['show_price'] )
+		$show_price             = isset( $general_settings['show_price'] )
 			? (bool) $general_settings['show_price']
 			: empty( $general_settings['hide_price'] );
-		$show_decimals    = isset( $general_settings['show_decimals'] )
+		$show_price_in_dropdown = $show_price && ! empty( $general_settings['show_price_in_dropdown'] );
+		$show_decimals          = isset( $general_settings['show_decimals'] )
 			? (bool) $general_settings['show_decimals']
 			: empty( $general_settings['hide_decimals'] );
-		$currency_symbol  = dgap_get_currency_symbol( $general_settings['currency_code'] ?? 'USD' );
+		$currency_symbol        = dgap_get_currency_symbol( $general_settings['currency_code'] ?? 'USD' );
 
 		$localize_data    = [
-			'ajax_url'             => admin_url( 'admin-ajax.php' ),
-			'_dgap_frontend_nonce' => wp_create_nonce( 'dgap_frontend_action' ),
-			'time_format'          => $general_settings['time_format'] ?? '24',
-			'show_price'           => $show_price,
-			'show_decimals'        => $show_decimals,
-			'currency_symbol'      => $currency_symbol,
+			'ajax_url'               => admin_url( 'admin-ajax.php' ),
+			'_dgap_frontend_nonce'   => wp_create_nonce( 'dgap_frontend_action' ),
+			'time_format'            => $general_settings['time_format'] ?? '24',
+			'show_price'             => $show_price ? '1' : '0',
+			'show_price_in_dropdown' => $show_price_in_dropdown ? '1' : '0',
+			'show_decimals'          => $show_decimals ? '1' : '0',
+			'currency_symbol'        => $currency_symbol,
 			'enabled_calendars'    => apply_filters( 'dgap_enabled_calendar_links', [] ),
 		];
 		$localize_data1 	=	apply_filters( 'dgap_localize_front_data', [] );

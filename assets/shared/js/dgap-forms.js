@@ -339,17 +339,21 @@ jQuery(function ($) {
             _dgap_nonce: ajax.nonce
         }, function (res) {
             if (res.success) {
-                const cfg          = isFrontend ? dgap_frontend : dgap_booking_form;
-                const showPrice    = cfg.show_price !== false;
-                const showDecimals = cfg.show_decimals !== false;
-                const sym          = cfg.currency_symbol || '$';
+                const cfg                 = isFrontend ? dgap_frontend : dgap_booking_form;
+                const sp                  = cfg.show_price;
+                const spdd                = cfg.show_price_in_dropdown;
+                const sd                  = cfg.show_decimals;
+                const showPrice           = !(sp === false || sp === 0 || sp === '0' || sp === '' || sp === null || sp === undefined);
+                const showPriceInDropdown = showPrice && !(spdd === false || spdd === 0 || spdd === '0' || spdd === '' || spdd === null || spdd === undefined);
+                const showDecimals        = !(sd === false || sd === 0 || sd === '0' || sd === '' || sd === null || sd === undefined);
+                const sym                 = cfg.currency_symbol || '$';
 
                 $('#dgap-service').prop('disabled', false);
                 $.each(res.data, function (_, srv) {
                     const num      = parseFloat(srv.price || 0);
                     const dec      = (!showDecimals && Math.floor(num) === num) ? 0 : 2;
-                    const priceStr = sym + num.toFixed(dec);
-                    const label    = showPrice ? `${srv.name} - ${priceStr}` : srv.name;
+                    const priceStr = showPrice ? (sym + num.toFixed(dec)) : '';
+                    const label    = showPriceInDropdown ? `${srv.name} - ${priceStr}` : srv.name;
 
                     $('#dgap-service').append(
                         `<option value="${srv.id}" data-price="${priceStr}">${label}</option>`

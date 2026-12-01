@@ -33,6 +33,12 @@ jQuery(function ($) {
 		dgapSetBtnLoading($btn, true, 'Filtering...');
 	});
 
+	/* Settings Form Save Changes Loading Feedback */
+	$(document).on('submit', '.dgap-settings-form', function () {
+		const $btn = $(this).find('.dgap-settings-submit');
+		dgapSetBtnLoading($btn, true, 'Saving...');
+	});
+
 	$(document).on('click', '.dgap-filter-reset', function () {
 		dgapSetBtnLoading($(this), true, 'Resetting...');
 	});

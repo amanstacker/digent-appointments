@@ -31,6 +31,9 @@ class DGAP_Frontend_Booking_Ajax {
 		add_action( 'wp_ajax_dgap_front_create_booking', [ $this, 'create_booking' ] );
 		add_action( 'wp_ajax_nopriv_dgap_front_create_booking', [ $this, 'create_booking' ] );
 
+		add_action( 'wp_ajax_dgap_front_async_send_booking_emails', [ $this, 'async_send_booking_emails' ] );
+		add_action( 'wp_ajax_nopriv_dgap_front_async_send_booking_emails', [ $this, 'async_send_booking_emails' ] );
+
 	}
 
 	/* ================= Locations ================= */
@@ -492,16 +495,33 @@ class DGAP_Frontend_Booking_Ajax {
 		}
 
 		// Assign booking id
-		$data['booking_id'] = $result;
+		$data['booking_id'] = (int) $result;
 
-		// Send notification emails using the configured default booking status
-		DGAP_Email_Notification::send_notification_email( $default_status, $data, 'admin' );
+		// Dispatch notification emails asynchronously so the booking button responds immediately
+		$exp       = time() + 120;
+		$sig       = hash_hmac( 'sha256', $data['booking_id'] . '|' . $default_status . '|' . $exp, wp_salt( 'nonce' ) );
+		$async_res = wp_remote_post(
+			admin_url( 'admin-ajax.php' ),
+			[
+				'timeout'   => 0.01,
+				'blocking'  => false,
+				'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
+				'body'      => [
+					'action'     => 'dgap_front_async_send_booking_emails',
+					'booking_id' => $data['booking_id'],
+					'status'     => $default_status,
+					'exp'        => $exp,
+					'sig'        => $sig,
+				],
+			]
+		);
 
-		// Send email to customer
-		DGAP_Email_Notification::send_notification_email( $default_status, $data, 'customer' );
-
-		// Send email to worker
-		DGAP_Email_Notification::send_notification_email( $default_status, $data, 'employee' );
+		// Fallback to synchronous dispatch only if the non-blocking request failed to queue
+		if ( is_wp_error( $async_res ) ) {
+			DGAP_Email_Notification::send_notification_email( $default_status, $data, 'admin' );
+			DGAP_Email_Notification::send_notification_email( $default_status, $data, 'customer' );
+			DGAP_Email_Notification::send_notification_email( $default_status, $data, 'employee' );
+		}
 
 		wp_send_json_success(
 			[
@@ -510,5 +530,49 @@ class DGAP_Frontend_Booking_Ajax {
 				'status'     => $default_status,
 			]
 		);
+	}
+
+	/**
+	 * Background AJAX handler to send booking notification emails without blocking user submit.
+	 */
+	public function async_send_booking_emails() {
+		$booking_id = absint( $_POST['booking_id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via HMAC signature below.
+		$status     = sanitize_key( wp_unslash( $_POST['status'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via HMAC signature below.
+		$exp        = absint( $_POST['exp'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via HMAC signature below.
+		$sig        = sanitize_text_field( wp_unslash( $_POST['sig'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via HMAC signature below.
+
+		if ( $booking_id <= 0 || '' === $status || $exp < time() || '' === $sig ) {
+			wp_send_json_error( [], 403 );
+		}
+
+		$expected = hash_hmac( 'sha256', $booking_id . '|' . $status . '|' . $exp, wp_salt( 'nonce' ) );
+		if ( ! hash_equals( $expected, $sig ) ) {
+			wp_send_json_error( [], 403 );
+		}
+
+		$lock_key = 'dgap_async_mail_' . $booking_id . '_' . $status;
+		if ( get_transient( $lock_key ) ) {
+			wp_send_json_success();
+		}
+		set_transient( $lock_key, 1, 300 );
+
+		$booking = DGAP_Booking_Repo::get( $booking_id );
+		if ( ! $booking ) {
+			wp_send_json_error( [], 404 );
+		}
+
+		$email_data = array_merge(
+			$booking,
+			[
+				'booking_id' => $booking_id,
+				'notes'      => $booking['booking_note'] ?? '',
+			]
+		);
+
+		DGAP_Email_Notification::send_notification_email( $status, $email_data, 'admin' );
+		DGAP_Email_Notification::send_notification_email( $status, $email_data, 'customer' );
+		DGAP_Email_Notification::send_notification_email( $status, $email_data, 'employee' );
+
+		wp_send_json_success();
 	}
 }

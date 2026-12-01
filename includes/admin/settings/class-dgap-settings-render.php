@@ -115,14 +115,17 @@ class DGAP_Settings_Render {
 							<?php do_settings_sections( "dgap_{$active_tab}_{$active_section}" ); ?>
 						</div>
 					<?php else : ?>
-						<form method="post" action="options.php">
+						<form method="post" action="options.php" class="dgap-settings-form">
 							<?php
 							settings_fields( "dgap_{$active_tab}_settings_group" );
 
 							do_settings_sections( "dgap_{$active_tab}_{$active_section}" );
-
-							submit_button();
 							?>
+							<p class="submit">
+								<button type="submit" name="submit" id="submit" class="button button-primary dgap-settings-submit">
+									<?php esc_html_e( 'Save Changes', 'digent-appointments' ); ?>
+								</button>
+							</p>
 						</form>
 					<?php endif; ?>
 
