@@ -76,7 +76,7 @@ class DGAP_Slot_Generator {
 
 		$advanced_days = absint( $service['advanced_booking'] ?? 0 );
 		if ( $advanced_days > 0 ) {
-			$min_date = gmdate( 'Y-m-d', strtotime( $today_str . ' +' . $advanced_days . ' days' ) );
+			$min_date = gmdate( 'Y-m-d', strtotime( $today_str . ' +' . $advanced_days . ' days UTC' ) );
 			if ( $date < $min_date ) {
 				return $slots;
 			}
@@ -352,7 +352,7 @@ class DGAP_Slot_Generator {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared --Reason Dynamic data is getting fetched here.
 		$conn = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT c.capacity, c.worker_id, c.service_id, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after
+				"SELECT c.capacity, c.worker_id, c.service_id, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after, COALESCE(s.daily_limit, 0) AS daily_limit, COALESCE(s.advanced_booking, 0) AS advanced_booking
 				FROM {$wpdb->prefix}dgap_connections c
 				LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = c.service_id
 				WHERE c.id = %d{$lock_sql}",
@@ -364,6 +364,33 @@ class DGAP_Slot_Generator {
 
 		if ( $conn && self::is_on_vacation( $conn['worker_id'] ?? 0, $conn['service_id'] ?? 0, $date, $start_time, $end_time ) ) {
 			return false;
+		}
+
+		// Enforce service Advance Booking Lead Time (days)
+		$advanced_days = absint( $conn['advanced_booking'] ?? 0 );
+		if ( $advanced_days > 0 ) {
+			$today_str = current_time( 'Y-m-d' );
+			$min_date  = gmdate( 'Y-m-d', strtotime( $today_str . ' +' . $advanced_days . ' days UTC' ) );
+			if ( $date < $min_date ) {
+				return false;
+			}
+		}
+
+		// Enforce service Daily Booking Limit
+		$service_id  = absint( $conn['service_id'] ?? 0 );
+		$daily_limit = absint( $conn['daily_limit'] ?? 0 );
+		if ( $service_id > 0 && $daily_limit > 0 ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Request-specific daily limit check.
+			$daily_count = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(*) FROM {$wpdb->prefix}dgap_bookings WHERE service_id = %d AND booking_date = %s AND status IN ('pending', 'confirmed', 'reserved')",
+					$service_id,
+					$date
+				)
+			);
+			if ( $daily_count >= $daily_limit ) {
+				return false;
+			}
 		}
 
 		$cand_start_ts = strtotime( $date . ' ' . substr( (string) $start_time, 0, 5 ) ) - ( absint( $conn['buffer_before'] ?? 0 ) * MINUTE_IN_SECONDS );
