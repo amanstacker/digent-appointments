@@ -44,9 +44,9 @@ if ( $total_connections > 0 || $is_expanded ) {
 					<?php esc_html_e( 'Add Connection', 'digent-appointments' ); ?>
 				</button>
 			<?php else : ?>
-				<button class="dgap-btn button button-secondary" disabled="disabled" title="<?php esc_attr_e( 'Please create at least 1 Location, Service, and Worker member first', 'digent-appointments' ); ?>">
-					<span class="dashicons dashicons-lock" style="font-size:14px;line-height:28px;vertical-align:middle;margin-right:4px;"></span>
-					<?php esc_html_e( 'Add Connection', 'digent-appointments' ); ?>
+				<button class="dgap-btn button button-secondary" disabled="disabled" style="display:inline-flex;align-items:center;gap:5px;" title="<?php esc_attr_e( 'Please create at least 1 Location, Service, and Worker member first', 'digent-appointments' ); ?>">
+					<span class="dashicons dashicons-lock" style="font-size:14px;width:14px;height:14px;line-height:14px;margin:0;"></span>
+					<span><?php esc_html_e( 'Add Connection', 'digent-appointments' ); ?></span>
 				</button>
 			<?php endif; ?>
 			<?php dgap_render_upgrade_button(); ?>
@@ -204,11 +204,12 @@ if ( $total_connections > 0 || $is_expanded ) {
 			<div class="dgap-empty-state-icon is-warning">
 				<span class="dashicons dashicons-lock"></span>
 			</div>
-			<h3 class="dgap-empty-state-title"><?php esc_html_e( 'Prerequisites Required Before Creating Connections', 'digent-appointments' ); ?></h3>
-			<p class="dgap-empty-state-desc">
-				<?php esc_html_e( 'Connections connect your Worker members to specific Services and Locations. To create a working schedule, please complete the following steps first:', 'digent-appointments' ); ?>
-			</p>
-			<div class="dgap-guard-checklist">
+			<div class="dgap-guard-content">
+				<h3 class="dgap-empty-state-title"><?php esc_html_e( 'Prerequisites Required Before Creating Connections', 'digent-appointments' ); ?></h3>
+				<p class="dgap-empty-state-desc">
+					<?php esc_html_e( 'Connections connect your Worker members to specific Services and Locations. To create a working schedule, please complete the following steps first:', 'digent-appointments' ); ?>
+				</p>
+				<div class="dgap-guard-checklist">
 				<div class="dgap-guard-item <?php echo $onboarding_status['counts']['locations'] > 0 ? 'is-complete' : 'is-pending'; ?>">
 					<span class="dgap-guard-status-icon dashicons <?php echo $onboarding_status['counts']['locations'] > 0 ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>"></span>
 					<div class="dgap-guard-info">
@@ -253,6 +254,7 @@ if ( $total_connections > 0 || $is_expanded ) {
 						<span class="dgap-badge dgap-badge-success"><?php esc_html_e( 'Completed', 'digent-appointments' ); ?></span>
 					<?php endif; ?>
 				</div>
+			</div>
 			</div>
 		</div>
 	<?php else : ?>

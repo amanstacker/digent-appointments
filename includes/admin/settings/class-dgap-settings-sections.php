@@ -282,22 +282,6 @@ class DGAP_Settings_Sections {
 		);
 
 		add_settings_field(
-			'max_advance_days',
-			esc_html__( 'Max Advance (Days)', 'digent-appointments' ),
-			[ 'DGAP_Settings_Fields', 'number' ],
-			'dgap_general_limits',
-			'dgap_general_limits',
-			[
-				'id'          => 'max_advance_days',
-				'tab'         => 'general',
-				'default'     => 90,
-				'min'         => 0,
-				'step'        => 1,
-				'description' => __( 'How many days in advance customers can book (0 = unlimited).', 'digent-appointments' ),
-			]
-		);
-
-		add_settings_field(
 			'cancel_cutoff_time',
 			esc_html__( 'Cancellation Cutoff (Minutes)', 'digent-appointments' ),
 			[ 'DGAP_Settings_Fields', 'number' ],
@@ -310,68 +294,6 @@ class DGAP_Settings_Sections {
 				'min'         => 0,
 				'step'        => 15,
 				'description' => __( 'How far in advance a customer can cancel an appointment.', 'digent-appointments' ),
-			]
-		);
-
-		add_settings_field(
-			'buffer_before',
-			esc_html__( 'Buffer Before (Minutes)', 'digent-appointments' ),
-			[ 'DGAP_Settings_Fields', 'number' ],
-			'dgap_general_limits',
-			'dgap_general_limits',
-			[
-				'id'          => 'buffer_before',
-				'tab'         => 'general',
-				'default'     => 0,
-				'min'         => 0,
-				'step'        => 5,
-				'description' => __( 'Preparation time blocked before each appointment.', 'digent-appointments' ),
-			]
-		);
-
-		add_settings_field(
-			'buffer_after',
-			esc_html__( 'Buffer After (Minutes)', 'digent-appointments' ),
-			[ 'DGAP_Settings_Fields', 'number' ],
-			'dgap_general_limits',
-			'dgap_general_limits',
-			[
-				'id'          => 'buffer_after',
-				'tab'         => 'general',
-				'default'     => 0,
-				'min'         => 0,
-				'step'        => 5,
-				'description' => __( 'Cleanup/cooldown time blocked after each appointment.', 'digent-appointments' ),
-			]
-		);
-
-		add_settings_field(
-			'max_bookings_per_customer',
-			esc_html__( 'Max Bookings / Customer', 'digent-appointments' ),
-			[ 'DGAP_Settings_Fields', 'number' ],
-			'dgap_general_limits',
-			'dgap_general_limits',
-			[
-				'id'          => 'max_bookings_per_customer',
-				'tab'         => 'general',
-				'default'     => 0,
-				'min'         => 0,
-				'step'        => 1,
-				'description' => __( 'Set 0 for unlimited active bookings per customer.', 'digent-appointments' ),
-			]
-		);
-
-		add_settings_field(
-			'allow_multiple_bookings',
-			esc_html__( 'Allow Multiple Bookings', 'digent-appointments' ),
-			[ 'DGAP_Settings_Fields', 'toggle' ],
-			'dgap_general_limits',
-			'dgap_general_limits',
-			[
-				'id'          => 'allow_multiple_bookings',
-				'tab'         => 'general',
-				'default'     => 0,
-				'description' => __( 'Allow overlapping bookings for the same schedule slot when enabled.', 'digent-appointments' ),
 			]
 		);
 	}

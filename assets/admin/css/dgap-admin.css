@@ -2361,9 +2361,43 @@
 
 /* Dependency Guard Card (Connections page) */
 .dgap-guard-card {
-	padding: 32px 28px !important;
-	max-width: 580px !important;
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: flex-start !important;
+	gap: 20px;
+	padding: 28px !important;
+	max-width: 660px !important;
 	margin: 30px auto !important;
+	text-align: left !important;
+}
+
+.dgap-guard-card .dgap-empty-state-icon {
+	flex-shrink: 0;
+	margin: 0 !important;
+}
+
+.dgap-guard-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.dgap-guard-content .dgap-empty-state-title,
+.dgap-guard-content .dgap-empty-state-desc {
+	text-align: left;
+	margin-left: 0;
+	margin-right: 0;
+}
+
+@media (max-width: 600px) {
+	.dgap-guard-card {
+		flex-direction: column !important;
+		align-items: center !important;
+		text-align: center !important;
+	}
+	.dgap-guard-content .dgap-empty-state-title,
+	.dgap-guard-content .dgap-empty-state-desc {
+		text-align: center;
+	}
 }
 
 .dgap-empty-state-icon.is-warning {
