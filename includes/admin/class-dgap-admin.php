@@ -167,7 +167,7 @@ class DGAP_Admin {
             'dgap-settings',
             DGAP_PLUGIN_DIR_URL . 'assets/admin/css/dgap-settings.css',
             [],
-            DGAP_VERSION
+            (string) @filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/css/dgap-settings.css' )
         );
 
         // JS

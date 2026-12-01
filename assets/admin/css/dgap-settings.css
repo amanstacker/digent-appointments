@@ -335,6 +335,19 @@
 	padding: 14px 10px;
 }
 
+.dgap-settings-main .form-table td > input[type="text"],
+.dgap-settings-main .form-table td > input[type="number"],
+.dgap-settings-main .form-table td > input[type="email"],
+.dgap-settings-main .form-table td > input[type="password"],
+.dgap-settings-main .form-table td > input[type="url"],
+.dgap-settings-main .form-table td > select,
+.dgap-settings-main .form-table td > textarea,
+.dgap-settings-main .form-table td > .dgap-media-field {
+	width: 100% !important;
+	max-width: 540px !important;
+	box-sizing: border-box !important;
+}
+
 .dgap-settings-main input[type="text"],
 .dgap-settings-main input[type="number"],
 .dgap-settings-main input[type="email"],

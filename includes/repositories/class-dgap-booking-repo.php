@@ -182,7 +182,7 @@ class DGAP_Booking_Repo {
 		return $result;
 	}
 
-	public static function insert( $data ) {
+	public static function insert( $data, $fire_hook = true ) {
 
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -197,7 +197,12 @@ class DGAP_Booking_Repo {
 
 		wp_cache_delete( 'dgap_all_bookings', self::cache_group() );
 
-		return (int) $wpdb->insert_id;
+		$insert_id = (int) $wpdb->insert_id;
+		if ( $fire_hook && $insert_id > 0 ) {
+			do_action( 'dgap_booking_created', $insert_id, $data );
+		}
+
+		return $insert_id;
 	}
 
 	public static function update( $id, $data ) {
@@ -222,6 +227,8 @@ class DGAP_Booking_Repo {
 		wp_cache_delete( 'dgap_all_bookings', self::cache_group() );
 		wp_cache_delete( 'dgap_booking_' . $id, self::cache_group() );
 
+		do_action( 'dgap_booking_updated', (int) $id, $data );
+
 		return (int) $result;
 	}
 
@@ -245,6 +252,8 @@ class DGAP_Booking_Repo {
 		wp_cache_delete( 'dgap_all_bookings', self::cache_group() );
 		wp_cache_delete( 'dgap_booking_' . $id, self::cache_group() );
 
+		do_action( 'dgap_booking_deleted', (int) $id );
+
 		return (int) $result;
 	}
 
@@ -265,6 +274,7 @@ class DGAP_Booking_Repo {
 		wp_cache_delete( 'dgap_all_bookings', self::cache_group() );
 		foreach ( $ids as $id ) {
 			wp_cache_delete( 'dgap_booking_' . $id, self::cache_group() );
+			do_action( 'dgap_booking_updated', (int) $id, [ 'status' => sanitize_text_field( $status ) ] );
 		}
 
 		return (int) $updated;
@@ -286,6 +296,7 @@ class DGAP_Booking_Repo {
 		wp_cache_delete( 'dgap_all_bookings', self::cache_group() );
 		foreach ( $ids as $id ) {
 			wp_cache_delete( 'dgap_booking_' . $id, self::cache_group() );
+			do_action( 'dgap_booking_deleted', (int) $id );
 		}
 
 		return (int) $deleted;
@@ -604,7 +615,7 @@ class DGAP_Booking_Repo {
 				);
 			}
 
-			$inserted = self::insert( $payload );
+			$inserted = self::insert( $payload, false );
 			if ( is_wp_error( $inserted ) ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->query( 'ROLLBACK' );
@@ -613,6 +624,9 @@ class DGAP_Booking_Repo {
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->query( 'COMMIT' );
+			if ( (int) $inserted > 0 ) {
+				do_action( 'dgap_booking_created', (int) $inserted, $payload );
+			}
 			return (int) $inserted;
 		} catch ( Exception $e ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching

@@ -43,14 +43,6 @@
 					<label><?php esc_html_e( 'Price', 'digent-appointments' ); ?></label>
 					<input type="number" name="price" min="0" step="0.01" placeholder="0.00">
 				</p>
-
-				<p>
-					<label><?php esc_html_e( 'Color Code', 'digent-appointments' ); ?></label>
-					<input type="color" name="color" value="#2563eb" style="display:block;width:56px;height:36px;padding:3px;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:#fff;">
-					<span class="dgap-muted" style="display:block;margin-top:5px;">
-						<?php esc_html_e( 'Used on calendars, service badges, and booking lists.', 'digent-appointments' ); ?>
-					</span>
-				</p>
 			</div>
 
 			<!-- Duration -->
@@ -98,6 +90,19 @@
 					<input type="number" min="0" step="1" name="advanced_booking" placeholder="0" value="0">
 					<span class="dgap-muted">
 						<?php esc_html_e( 'Minimum days before an appointment can be booked (e.g. 3 means bookings open 3 days from today). Set to 0 to allow same-day booking.', 'digent-appointments' ); ?>
+					</span>
+				</p>
+			</div>
+
+			<!-- Color Code -->
+			<div class="dgap-section">
+				<h3><?php esc_html_e( 'Appearance', 'digent-appointments' ); ?></h3>
+
+				<p style="margin-bottom:0;">
+					<label><?php esc_html_e( 'Color Code', 'digent-appointments' ); ?></label>
+					<input type="color" name="color" value="#2563eb" style="display:block;width:56px;height:36px;padding:3px;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:#fff;">
+					<span class="dgap-muted" style="display:block;margin-top:5px;">
+						<?php esc_html_e( 'Used on calendars, service badges, and booking lists.', 'digent-appointments' ); ?>
 					</span>
 				</p>
 			</div>

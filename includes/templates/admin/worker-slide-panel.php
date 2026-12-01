@@ -23,78 +23,72 @@
 		<div class="dgap-panel-body">
 
 			<!-- ================= General Info ================= -->
-			<div class="dgap-section">
-				<h3><?php esc_html_e( 'General Information', 'digent-appointments' ); ?></h3>
+			<div class="dgap-section dgap-worker-general-card" style="border:1px solid #e2e8f0;border-radius:6px;padding:16px;background:#ffffff;margin-bottom:16px;">
+				<h3 style="margin-top:0;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f1f5f9;"><?php esc_html_e( 'General Information', 'digent-appointments' ); ?></h3>
 
-				<!-- Worker Image -->
-				<div class="dgap-avatar-box">
-					<p class="dgap-image-field">
-						<label><?php esc_html_e( 'Profile Image', 'digent-appointments' ); ?></label>
+				<!-- Worker Image + Basic Info -->
+				<div class="dgap-worker-top-grid" style="display:flex;gap:16px;align-items:stretch;margin-bottom:0;">
+					<div class="dgap-avatar-box" style="flex:0 0 170px;box-sizing:border-box;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:14px 12px;display:flex;flex-direction:column;justify-content:center;">
+						<div class="dgap-image-field">
+							<label style="display:block;text-align:center;margin-bottom:10px;"><?php esc_html_e( 'Profile Image', 'digent-appointments' ); ?></label>
 
-						<input type="hidden" name="image_id" value="">
+							<input type="hidden" name="image_id" value="">
 
-						<div class="dgap-avatar-wrap" style="text-align:center; margin-bottom:10px;">
-							<img
-								src="<?php echo esc_url( DGAP_PLUGIN_DIR_URL . 'assets/admin/img/person.avif' ); ?>"
-								alt=""
-								class="dgap-image-preview"
-								style="border-radius:50%; width:100px; height:100px; object-fit:cover;"
-							>
+							<div class="dgap-avatar-wrap" style="margin:0 auto 12px;">
+								<img
+									src="<?php echo esc_url( DGAP_PLUGIN_DIR_URL . 'assets/admin/img/person.avif' ); ?>"
+									alt=""
+									class="dgap-image-preview"
+								>
+							</div>
+
+							<div class="dgap-avatar-actions" style="justify-content:center;">
+								<button type="button" class="button dgap-upload-image">
+									<?php esc_html_e( 'Upload', 'digent-appointments' ); ?>
+								</button>
+
+								<button type="button" class="button dgap-remove-image">
+									<?php esc_html_e( 'Remove', 'digent-appointments' ); ?>
+								</button>
+							</div>
 						</div>
-
-						<div class="dgap-avatar-actions" style="text-align:center;">
-							<button type="button" class="button dgap-upload-image" style="margin-right:5px;">
-								<?php esc_html_e( 'Upload Image', 'digent-appointments' ); ?>
-							</button>
-
-							<button type="button" class="button dgap-remove-image">
-								<?php esc_html_e( 'Remove', 'digent-appointments' ); ?>
-							</button>
-						</div>
-					</p>
-				</div>
-
-				<!-- Full Name -->
-				<p>
-					<label><?php esc_html_e( 'Full Name', 'digent-appointments' ); ?></label>
-					<input type="text" name="full_name" required>
-				</p>
-
-
-				<p>
-					<label><?php esc_html_e( 'Email Address', 'digent-appointments' ); ?></label>
-					<input type="email" name="email">
-				</p>
-
-				<p class="dgap-phone-field">
-					<label><?php esc_html_e( 'Phone Number', 'digent-appointments' ); ?></label>
-
-					<div class="dgap-phone-wrap">
-						<input
-							type="text"
-							name="phone_dial_code"
-							class="dgap-phone-dial-code"
-							placeholder="+91"
-							pattern="^\+?[0-9]+$"
-							style="width:70px;"
-						>
-
-						<input
-							type="number"
-							name="phone"
-							class="dgap-phone-number"
-							placeholder="<?php esc_attr_e( 'Phone number', 'digent-appointments' ); ?>"
-						>
 					</div>
-				</p>
 
-				<p>
-					<label><?php esc_html_e( 'Color Code', 'digent-appointments' ); ?></label>
-					<input type="color" name="color" value="#2563eb" style="display:block;width:56px;height:36px;padding:3px;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:#fff;">
-					<span class="dgap-muted" style="display:block;margin-top:5px;">
-						<?php esc_html_e( 'Used on calendars when coloring by Worker.', 'digent-appointments' ); ?>
-					</span>
-				</p>
+					<div class="dgap-worker-basic-fields" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+						<!-- Full Name -->
+						<p style="margin:0;">
+							<label><?php esc_html_e( 'Full Name', 'digent-appointments' ); ?></label>
+							<input type="text" name="full_name" required>
+						</p>
+
+						<p style="margin:0;">
+							<label><?php esc_html_e( 'Email Address', 'digent-appointments' ); ?></label>
+							<input type="email" name="email">
+						</p>
+
+						<div class="dgap-phone-field" style="margin:0;">
+							<label><?php esc_html_e( 'Phone Number', 'digent-appointments' ); ?></label>
+
+							<div class="dgap-phone-wrap">
+								<input
+									type="text"
+									name="phone_dial_code"
+									class="dgap-phone-dial-code"
+									placeholder="+91"
+									pattern="^\+?[0-9]+$"
+									style="width:70px;"
+								>
+
+								<input
+									type="number"
+									name="phone"
+									class="dgap-phone-number"
+									placeholder="<?php esc_attr_e( 'Phone number', 'digent-appointments' ); ?>"
+								>
+							</div>
+						</div>
+					</div>
+				</div>
 
 			</div>
 
@@ -106,7 +100,17 @@
 					<label><?php esc_html_e( 'Bio / Notes', 'digent-appointments' ); ?></label>
 					<textarea name="description" rows="4"></textarea>
 				</p>
+
+				<p style="margin-bottom:0;">
+					<label><?php esc_html_e( 'Color Code', 'digent-appointments' ); ?></label>
+					<input type="color" name="color" value="#2563eb" style="display:block;width:56px;height:36px;padding:3px;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:#fff;">
+					<span class="dgap-muted" style="display:block;margin-top:5px;">
+						<?php esc_html_e( 'Used on calendars when coloring by Worker.', 'digent-appointments' ); ?>
+					</span>
+				</p>
 			</div>
+
+			<?php do_action( 'dgap_worker_panel_after_fields' ); ?>
 
 			<!-- ================= Status ================= -->
 			<div class="dgap-section">

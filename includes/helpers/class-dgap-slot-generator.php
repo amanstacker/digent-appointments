@@ -160,6 +160,9 @@ class DGAP_Slot_Generator {
 			}
 		}
 
+		// Allow external calendars (e.g. Google Calendar 2-way sync) to block busy intervals
+		$breaks = apply_filters( 'dgap_external_busy_slots', $breaks, $worker_id, $service_id, $date );
+
 		// Service settings
 		$duration       = absint( $service['duration'] );
 		$slot_step      = ! empty( $service['slot_step'] ) && absint( $service['slot_step'] ) > 0
@@ -395,6 +398,19 @@ class DGAP_Slot_Generator {
 
 		$cand_start_ts = strtotime( $date . ' ' . substr( (string) $start_time, 0, 5 ) ) - ( absint( $conn['buffer_before'] ?? 0 ) * MINUTE_IN_SECONDS );
 		$cand_end_ts   = strtotime( $date . ' ' . substr( (string) $end_time, 0, 5 ) ) + ( absint( $conn['buffer_after'] ?? 0 ) * MINUTE_IN_SECONDS );
+
+		// Check external calendar busy intervals (e.g. Google Calendar 2-way sync)
+		$external_busy = apply_filters( 'dgap_external_busy_slots', [], absint( $conn['worker_id'] ?? 0 ), $service_id, $date );
+		foreach ( (array) $external_busy as $ext ) {
+			if ( empty( $ext['start'] ) || empty( $ext['end'] ) ) {
+				continue;
+			}
+			$ext_start_ts = strtotime( $date . ' ' . $ext['start'] );
+			$ext_end_ts   = strtotime( $date . ' ' . $ext['end'] );
+			if ( $ext_start_ts && $ext_end_ts && $cand_start_ts < $ext_end_ts && $cand_end_ts > $ext_start_ts ) {
+				return false;
+			}
+		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching --Reason Dynamic data is getting fetched here.
 		$bookings = $wpdb->get_results(
