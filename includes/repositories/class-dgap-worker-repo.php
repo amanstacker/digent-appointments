@@ -110,6 +110,7 @@ class DGAP_Worker_Repo {
 				'phone'          => $data['phone'],
 				'description'    => $data['description'],
 				'image_id'       => $data['image_id'] ?? null, // added image_id
+				'color'          => $data['color'] ?? '#2563eb',
 				'status'         => $data['status'],
 			],
 			[
@@ -119,6 +120,7 @@ class DGAP_Worker_Repo {
 				'%s', // phone
 				'%s', // description
 				'%d', // image_id
+				'%s', // color
 				'%d', // status
 			]
 		);
@@ -149,6 +151,7 @@ class DGAP_Worker_Repo {
 				'phone'          => $data['phone'],
 				'description'    => $data['description'],
 				'image_id'       => $data['image_id'] ?? null, // added image_id
+				'color'          => $data['color'] ?? '#2563eb',
 				'status'         => $data['status'],
 			],
 			[ 'id' => $id ],
@@ -159,6 +162,7 @@ class DGAP_Worker_Repo {
 				'%s', // phone
 				'%s', // description
 				'%d', // image_id
+				'%s', // color
 				'%d', // status
 			],
 			[ '%d' ]

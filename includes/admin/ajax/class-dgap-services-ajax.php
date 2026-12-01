@@ -101,6 +101,7 @@ class DGAP_Services_Ajax {
 			'daily_limit'       => absint( $data['daily_limit'] ?? 0 ),
 			'advanced_booking'  => absint( $data['advanced_booking'] ?? 0 ),
 			'price'             => isset( $data['price'] ) ? (float) $data['price'] : 0,
+			'color'             => sanitize_hex_color( $data['color'] ?? '' ) ?: '#2563eb',
 			'status'            => isset( $data['status'] ) ? 1 : 0,
 		];
 

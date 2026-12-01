@@ -383,9 +383,11 @@ class DGAP_Bookings_Ajax {
 				'start' => $booking['booking_date'] . 'T' . $booking['start_time'],
 				'end'   => $booking['booking_date'] . 'T' . $booking['end_time'],
 				'extendedProps' => [
-					'status'  => $booking['status'],
-					'worker'   => $booking['worker_name'],
-					'price'   => $booking['price'],
+					'status'       => $booking['status'],
+					'worker'       => $booking['worker_name'],
+					'price'        => $booking['price'],
+					'serviceColor' => sanitize_hex_color( $booking['service_color'] ?? '' ) ?: '#2563eb',
+					'workerColor'  => sanitize_hex_color( $booking['worker_color'] ?? '' ) ?: '#2563eb',
 				],
 			];
 		}

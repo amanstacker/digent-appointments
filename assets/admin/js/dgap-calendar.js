@@ -140,7 +140,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    const loaderEl = document.getElementById('dgap-calendar-loader');
+    const loaderEl   = document.getElementById('dgap-calendar-loader');
+    const colorByEl  = document.getElementById('dgap-admin-cal-color-by');
+
+    function getActiveColorBy() {
+        return colorByEl ? (colorByEl.value || 'status') : 'status';
+    }
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
@@ -148,12 +153,28 @@ document.addEventListener('DOMContentLoaded', function() {
         dayMaxEvents: 3,
         eventDisplay: 'block',
         eventClassNames: function(arg) {
+            if (getActiveColorBy() !== 'status') {
+                return ['dgap-fc-custom-color'];
+            }
             const status = (arg.event.extendedProps && arg.event.extendedProps.status)
                 ? arg.event.extendedProps.status.toLowerCase()
                 : 'confirmed';
             if (status === 'pending') return ['dgap-fc-pending'];
             if (status === 'cancelled') return ['dgap-fc-cancelled'];
             return ['dgap-fc-confirmed'];
+        },
+        eventDidMount: function(info) {
+            const mode = getActiveColorBy();
+            const props = info.event.extendedProps || {};
+            if (mode === 'service' && props.serviceColor) {
+                info.el.style.backgroundColor = props.serviceColor;
+                info.el.style.borderColor = props.serviceColor;
+                info.el.style.color = '#ffffff';
+            } else if (mode === 'worker' && props.workerColor) {
+                info.el.style.backgroundColor = props.workerColor;
+                info.el.style.borderColor = props.workerColor;
+                info.el.style.color = '#ffffff';
+            }
         },
         eventContent: function(arg) {
             const parsed = parseTitle(arg.event.title);
@@ -224,6 +245,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     calendar.render();
+    if (colorByEl) {
+        colorByEl.addEventListener('change', function() {
+            calendar.refetchEvents();
+        });
+    }
     if (loaderEl) {
         loaderEl.style.display = 'none';
     }

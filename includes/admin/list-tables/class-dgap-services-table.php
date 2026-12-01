@@ -26,11 +26,15 @@ class DGAP_Services_Table extends WP_List_Table {
 	}
 
 	public function column_name( $item ) {
+		$color = sanitize_hex_color( $item['color'] ?? '' ) ?: '#2563eb';
+		$dot   = '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' . esc_attr( $color ) . ';margin-right:7px;vertical-align:middle;flex-shrink:0;"></span>';
+
 		return sprintf(
-			'<a href="#" class="dgap-edit dgap-row-edit-link" data-entity="service" data-title="%2$s" data-id="%1$d"><strong class="dgap-location-title">%3$s</strong></a>',
+			'<a href="#" class="dgap-edit dgap-row-edit-link" data-entity="service" data-title="%2$s" data-id="%1$d" style="display:inline-flex;align-items:center;">%4$s<strong class="dgap-location-title">%3$s</strong></a>',
 			(int) $item['id'],
 			esc_attr__( 'Edit Service', 'digent-appointments' ),
-			esc_html( $item['name'] )
+			esc_html( $item['name'] ),
+			$dot
 		);
 	}
 

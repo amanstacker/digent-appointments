@@ -25,9 +25,13 @@ class DGAP_Frontend_Calendar_Ajax {
 		$worker_id      = absint( $_POST['worker_id'] ?? 0 );
 		$hide_cancelled = isset( $_POST['hide_cancelled'] ) ? absint( $_POST['hide_cancelled'] ) : 1;
 		$scope          = sanitize_key( wp_unslash( $_POST['scope'] ?? 'all' ) );
+		$color_by       = sanitize_key( wp_unslash( $_POST['color_by'] ?? 'status' ) );
 
 		if ( ! in_array( $scope, [ 'all', 'my_bookings', 'worker' ], true ) ) {
 			$scope = 'all';
+		}
+		if ( ! in_array( $color_by, [ 'status', 'service', 'worker' ], true ) ) {
+			$color_by = 'status';
 		}
 
 		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $start_date ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $end_date ) ) {
@@ -82,7 +86,9 @@ class DGAP_Frontend_Calendar_Ajax {
 					b.end_time,
 					b.status,
 					s.name AS service_name,
+					s.color AS service_color,
 					w.full_name AS worker_name,
+					w.color AS worker_color,
 					l.name AS location_name,
 					c.full_name AS customer_name
 				FROM {$wpdb->prefix}dgap_bookings b
@@ -128,7 +134,13 @@ class DGAP_Frontend_Calendar_Ajax {
 				$title = $service_name ?: esc_html__( 'Booked', 'digent-appointments' );
 			}
 
-			$color = $status_colors[ $status ] ?? '#2563eb';
+			if ( 'service' === $color_by ) {
+				$color = sanitize_hex_color( $row['service_color'] ?? '' ) ?: '#2563eb';
+			} elseif ( 'worker' === $color_by ) {
+				$color = sanitize_hex_color( $row['worker_color'] ?? '' ) ?: '#2563eb';
+			} else {
+				$color = $status_colors[ $status ] ?? '#2563eb';
+			}
 
 			$events[] = [
 				'id'            => (int) $row['id'],

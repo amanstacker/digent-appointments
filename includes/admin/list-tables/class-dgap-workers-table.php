@@ -15,6 +15,7 @@ class DGAP_Workers_Table extends WP_List_Table {
 			'name'    => esc_html__( 'Worker', 'digent-appointments' ),
 			'email'   => esc_html__( 'Email', 'digent-appointments' ),
 			'phone'   => esc_html__( 'Phone', 'digent-appointments' ),
+			'color'   => esc_html__( 'Color Code', 'digent-appointments' ),
 			'status'  => esc_html__( 'Status', 'digent-appointments' ),
 			'actions' => esc_html__( 'Actions', 'digent-appointments' ),
 		];
@@ -28,13 +29,16 @@ class DGAP_Workers_Table extends WP_List_Table {
 	}
 
 	public function column_name( $item ) {
-		$name = trim( (string) ( $item['full_name'] ?? '' ) );
+		$name  = trim( (string) ( $item['full_name'] ?? '' ) );
+		$color = sanitize_hex_color( $item['color'] ?? '' ) ?: '#2563eb';
+		$dot   = '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' . esc_attr( $color ) . ';margin-right:7px;vertical-align:middle;flex-shrink:0;"></span>';
 
 		return sprintf(
-			'<a href="#" class="dgap-edit dgap-row-edit-link" data-entity="worker" data-title="%2$s" data-id="%1$d"><strong class="dgap-location-title">%3$s</strong></a>',
+			'<a href="#" class="dgap-edit dgap-row-edit-link" data-entity="worker" data-title="%2$s" data-id="%1$d" style="display:inline-flex;align-items:center;">%4$s<strong class="dgap-location-title">%3$s</strong></a>',
 			(int) $item['id'],
 			esc_attr__( 'Edit Worker', 'digent-appointments' ),
-			esc_html( $name ?: '—' )
+			esc_html( $name ?: '—' ),
+			$dot
 		);
 	}
 
@@ -60,6 +64,14 @@ class DGAP_Workers_Table extends WP_List_Table {
 			'<span class="dgap-muted">%1$s&nbsp;%2$s</span>',
 			esc_html( $dial ),
 			esc_html( $phone )
+		);
+	}
+
+	public function column_color( $item ) {
+		$color = sanitize_hex_color( $item['color'] ?? '' ) ?: '#2563eb';
+		return sprintf(
+			'<span title="%1$s" style="display:inline-block;width:20px;height:20px;border-radius:4px;background:%1$s;border:1px solid rgba(0,0,0,0.14);vertical-align:middle;"></span>',
+			esc_attr( $color )
 		);
 	}
 

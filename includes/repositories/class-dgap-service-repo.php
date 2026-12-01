@@ -103,6 +103,7 @@ class DGAP_Service_Repo {
 				'daily_limit'          => $data['daily_limit'],
 				'advanced_booking'     => $data['advanced_booking'],
 				'price'                => $data['price'],
+				'color'                => $data['color'] ?? '#2563eb',
 				'status'               => $data['status'],
 			],
 			[
@@ -115,6 +116,7 @@ class DGAP_Service_Repo {
 				'%d',
 				'%d',
 				'%f',
+				'%s',
 				'%d',
 			]
 		);

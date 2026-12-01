@@ -88,6 +88,14 @@
 					</div>
 				</p>
 
+				<p>
+					<label><?php esc_html_e( 'Color Code', 'digent-appointments' ); ?></label>
+					<input type="color" name="color" value="#2563eb" style="display:block;width:56px;height:36px;padding:3px;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:#fff;">
+					<span class="dgap-muted" style="display:block;margin-top:5px;">
+						<?php esc_html_e( 'Used on calendars when coloring by Worker.', 'digent-appointments' ); ?>
+					</span>
+				</p>
+
 			</div>
 
 			<!-- ================= Description ================= -->

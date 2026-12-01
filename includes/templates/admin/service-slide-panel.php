@@ -43,6 +43,14 @@
 					<label><?php esc_html_e( 'Price', 'digent-appointments' ); ?></label>
 					<input type="number" name="price" min="0" step="0.01" placeholder="0.00">
 				</p>
+
+				<p>
+					<label><?php esc_html_e( 'Color Code', 'digent-appointments' ); ?></label>
+					<input type="color" name="color" value="#2563eb" style="display:block;width:56px;height:36px;padding:3px;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:#fff;">
+					<span class="dgap-muted" style="display:block;margin-top:5px;">
+						<?php esc_html_e( 'Used on calendars, service badges, and booking lists.', 'digent-appointments' ); ?>
+					</span>
+				</p>
 			</div>
 
 			<!-- Duration -->

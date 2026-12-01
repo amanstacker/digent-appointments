@@ -45,8 +45,10 @@ class DGAP_Bookings_Table extends WP_List_Table {
 
 	public function column_service( $item ) {
 		$service = esc_html( $item['service_name'] ?? '' );
-		$worker   = ! empty( $item['worker_name'] ) ? '<br><span class="dgap-muted">' . esc_html( $item['worker_name'] ) . '</span>' : '';
-		return '<strong>' . $service . '</strong>' . $worker;
+		$color   = sanitize_hex_color( $item['service_color'] ?? '' ) ?: '#2563eb';
+		$dot     = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' . esc_attr( $color ) . ';margin-right:6px;vertical-align:middle;"></span>';
+		$worker  = ! empty( $item['worker_name'] ) ? '<br><span class="dgap-muted">' . esc_html( $item['worker_name'] ) . '</span>' : '';
+		return $dot . '<strong>' . $service . '</strong>' . $worker;
 	}
 
 	public function column_date_time( $item ) {

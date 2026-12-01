@@ -41,6 +41,7 @@ class DGAP_Calendar_Shortcode {
 				'show_filters'   => '1',
 				'show_legend'    => '1',
 				'scope'          => 'all',
+				'color'          => 'status',
 				'height'         => 'auto',
 			],
 			$atts,
@@ -53,12 +54,15 @@ class DGAP_Calendar_Shortcode {
 		$allowed_scopes = [ 'all', 'my_bookings', 'worker' ];
 		$scope          = in_array( $atts['scope'], $allowed_scopes, true ) ? $atts['scope'] : 'all';
 
+		$allowed_colors = [ 'status', 'service', 'worker' ];
+		$color_by       = in_array( $atts['color'], $allowed_colors, true ) ? $atts['color'] : 'status';
+
 		$location_id    = absint( $atts['location'] );
 		$service_id     = absint( $atts['service'] );
 		$worker_id      = absint( $atts['worker'] );
 		$hide_cancelled = ( '0' === (string) $atts['hide_cancelled'] ) ? 0 : 1;
 		$show_filters   = ( '0' !== (string) $atts['show_filters'] );
-		$show_legend    = ( '0' !== (string) $atts['show_legend'] );
+		$show_legend    = ( '0' !== (string) $atts['show_legend'] ) && ( 'status' === $color_by );
 		$height         = sanitize_text_field( (string) $atts['height'] );
 
 		$adv_settings = get_option( 'dgap_advanced_settings', [] );
@@ -97,6 +101,7 @@ class DGAP_Calendar_Shortcode {
 			data-worker="<?php echo esc_attr( $worker_id ); ?>"
 			data-hide-cancelled="<?php echo esc_attr( $hide_cancelled ); ?>"
 			data-scope="<?php echo esc_attr( $scope ); ?>"
+			data-color="<?php echo esc_attr( $color_by ); ?>"
 			data-height="<?php echo esc_attr( $height ); ?>"
 		>
 			<?php if ( in_array( $scope, [ 'my_bookings', 'worker' ], true ) && ! is_user_logged_in() ) : ?>

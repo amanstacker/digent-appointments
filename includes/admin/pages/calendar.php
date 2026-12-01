@@ -41,6 +41,14 @@ $fc_workers     = DGAP_Worker_Repo::get_all();
 </div>
 
 <div class="wrap dgap-admin-wrap">	
+	<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:10px;">
+		<label for="dgap-admin-cal-color-by" style="font-size:12.5px;font-weight:600;color:#475569;"><?php esc_html_e( 'Color Events By:', 'digent-appointments' ); ?></label>
+		<select id="dgap-admin-cal-color-by" style="min-width:130px;">
+			<option value="status"><?php esc_html_e( 'Status', 'digent-appointments' ); ?></option>
+			<option value="service"><?php esc_html_e( 'Service Color', 'digent-appointments' ); ?></option>
+			<option value="worker"><?php esc_html_e( 'Worker Color', 'digent-appointments' ); ?></option>
+		</select>
+	</div>
 	<div class="dgap-calendar-wrap">
 		<div id="dgap-calendar-loader" class="dgap-calendar-loader" aria-live="polite">
 			<div class="dgap-calendar-spinner"></div>
@@ -112,6 +120,14 @@ $fc_workers     = DGAP_Worker_Repo::get_all();
 						<?php endforeach; ?>
 					</select>
 				</div>
+				<div>
+					<label for="dgap-sc-color" style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;"><?php esc_html_e( 'Color Events By', 'digent-appointments' ); ?></label>
+					<select id="dgap-sc-color" class="dgap-fc-sc-opt" style="width:100%;">
+						<option value="status"><?php esc_html_e( 'Status', 'digent-appointments' ); ?></option>
+						<option value="service"><?php esc_html_e( 'Service Color', 'digent-appointments' ); ?></option>
+						<option value="worker"><?php esc_html_e( 'Worker Color', 'digent-appointments' ); ?></option>
+					</select>
+				</div>
 			</div>
 			<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13px;color:#334155;">
 				<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
@@ -144,9 +160,11 @@ $fc_workers     = DGAP_Worker_Repo::get_all();
 			var loc   = document.getElementById('dgap-sc-location').value;
 			var srv   = document.getElementById('dgap-sc-service').value;
 			var wrk   = document.getElementById('dgap-sc-worker').value;
+			var clr   = document.getElementById('dgap-sc-color').value;
 
 			if (view && view !== 'dayGridMonth') parts.push('view="' + view + '"');
 			if (scope && scope !== 'all')        parts.push('scope="' + scope + '"');
+			if (clr && clr !== 'status')         parts.push('color="' + clr + '"');
 			if (loc && loc !== '0')              parts.push('location="' + loc + '"');
 			if (srv && srv !== '0')              parts.push('service="' + srv + '"');
 			if (wrk && wrk !== '0')              parts.push('worker="' + wrk + '"');

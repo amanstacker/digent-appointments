@@ -149,6 +149,7 @@ class DGAP_Workers_Ajax {
 			'phone_dial_code' => sanitize_text_field( $phone_dial_code ),
 			'description'     => sanitize_textarea_field( $data['description'] ?? '' ),
 			'image_id'        => ! empty( $data['image_id'] ) ? absint( $data['image_id'] ) : null,
+			'color'           => sanitize_hex_color( $data['color'] ?? '' ) ?: '#2563eb',
 			'status'          => isset( $data['status'] ) ? 1 : 0,
 		];
 

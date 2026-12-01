@@ -43,7 +43,9 @@ class DGAP_Booking_Repo {
 				c.full_name AS customer_name,
 				l.name AS location_name,
 				s.name AS service_name,
-				st.full_name AS worker_name
+				s.color AS service_color,
+				st.full_name AS worker_name,
+				st.color AS worker_color
 			FROM {$wpdb->prefix}dgap_bookings b
 			LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 			LEFT JOIN {$wpdb->prefix}dgap_locations l ON l.id = b.location_id
@@ -119,7 +121,9 @@ class DGAP_Booking_Repo {
 				c.email AS customer_email,
 				l.name AS location_name,
 				s.name AS service_name,
-				st.full_name AS worker_name
+				s.color AS service_color,
+				st.full_name AS worker_name,
+				st.color AS worker_color
 			FROM {$wpdb->prefix}dgap_bookings b
 			LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 			LEFT JOIN {$wpdb->prefix}dgap_locations l ON l.id = b.location_id
@@ -303,7 +307,9 @@ class DGAP_Booking_Repo {
 				b.price,
 				c.full_name AS customer_name,
 				s.name AS service_name,
-				st.full_name AS worker_name
+				s.color AS service_color,
+				st.full_name AS worker_name,
+				st.color AS worker_color
 			FROM {$wpdb->prefix}dgap_bookings b
 			LEFT JOIN {$wpdb->prefix}dgap_customers c ON c.id = b.customer_id
 			LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = b.service_id

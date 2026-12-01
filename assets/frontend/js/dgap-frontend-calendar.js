@@ -30,6 +30,7 @@
 		const initialView = $wrap.data('view') || 'dayGridMonth';
 		const hideCancel  = $wrap.data('hide-cancelled') !== undefined ? $wrap.data('hide-cancelled') : 1;
 		const scope       = $wrap.data('scope') || 'all';
+		const colorBy     = $wrap.data('color') || 'status';
 		const heightAttr  = $wrap.data('height') || 'auto';
 
 		let filterLocation = parseInt($wrap.data('location'), 10) || 0;
@@ -105,7 +106,8 @@
 						service_id: filterService,
 						worker_id: filterWorker,
 						hide_cancelled: hideCancel,
-						scope: scope
+						scope: scope,
+						color_by: colorBy
 					}
 				})
 				.done(function (res) {
