@@ -188,7 +188,10 @@ class DGAP_Slot_Generator {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Request-specific booked slot check.
 			$existing_bookings = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT start_time, end_time FROM {$wpdb->prefix}dgap_bookings WHERE connection_id = %d AND booking_date = %s AND status IN ('pending', 'confirmed', 'reserved')",
+					"SELECT b.start_time, b.end_time, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after
+					FROM {$wpdb->prefix}dgap_bookings b
+					LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = b.service_id
+					WHERE b.connection_id = %d AND b.booking_date = %s AND b.status IN ('pending', 'confirmed', 'reserved')",
 					$connection_id,
 					$date
 				),
@@ -237,17 +240,15 @@ class DGAP_Slot_Generator {
 				continue;
 			}
 
-			// Check whether slot reached connection capacity
+			// Check whether slot reached connection capacity (including buffer before/after)
 			$is_booked_full = false;
 			if ( ! empty( $existing_bookings ) ) {
-				$slot_start_hi = gmdate( 'H:i', $booking_start );
-				$slot_end_hi   = gmdate( 'H:i', $booking_end );
 				$overlap_count = 0;
 
 				foreach ( $existing_bookings as $bk ) {
-					$bk_start = substr( (string) $bk['start_time'], 0, 5 );
-					$bk_end   = substr( (string) $bk['end_time'], 0, 5 );
-					if ( $bk_start < $slot_end_hi && $bk_end > $slot_start_hi ) {
+					$bk_start_ts = strtotime( $date . ' ' . substr( (string) $bk['start_time'], 0, 5 ) ) - ( absint( $bk['buffer_before'] ?? 0 ) * MINUTE_IN_SECONDS );
+					$bk_end_ts   = strtotime( $date . ' ' . substr( (string) $bk['end_time'], 0, 5 ) ) + ( absint( $bk['buffer_after'] ?? 0 ) * MINUTE_IN_SECONDS );
+					if ( $bk_start_ts < $effective_end && $bk_end_ts > $effective_start ) {
 						$overlap_count++;
 					}
 				}
@@ -351,7 +352,10 @@ class DGAP_Slot_Generator {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared --Reason Dynamic data is getting fetched here.
 		$conn = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT capacity, worker_id, service_id FROM {$wpdb->prefix}dgap_connections WHERE id = %d{$lock_sql}",
+				"SELECT c.capacity, c.worker_id, c.service_id, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after
+				FROM {$wpdb->prefix}dgap_connections c
+				LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = c.service_id
+				WHERE c.id = %d{$lock_sql}",
 				$connection_id
 			),
 			ARRAY_A
@@ -362,27 +366,32 @@ class DGAP_Slot_Generator {
 			return false;
 		}
 
-		$start_time = ( strlen( (string) $start_time ) === 5 ) ? $start_time . ':00' : (string) $start_time;
-		$end_time   = ( strlen( (string) $end_time ) === 5 ) ? $end_time . ':00' : (string) $end_time;
+		$cand_start_ts = strtotime( $date . ' ' . substr( (string) $start_time, 0, 5 ) ) - ( absint( $conn['buffer_before'] ?? 0 ) * MINUTE_IN_SECONDS );
+		$cand_end_ts   = strtotime( $date . ' ' . substr( (string) $end_time, 0, 5 ) ) + ( absint( $conn['buffer_after'] ?? 0 ) * MINUTE_IN_SECONDS );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching --Reason Dynamic data is getting fetched here.
-		$count = (int) $wpdb->get_var(
+		$bookings = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT COUNT(*)
-				FROM {$wpdb->prefix}dgap_bookings
-				WHERE connection_id = %d
-				AND booking_date = %s
-				AND status IN ('pending', 'confirmed', 'reserved')
-				AND (
-					start_time < %s
-					AND end_time > %s
-				)",
+				"SELECT b.start_time, b.end_time, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after
+				FROM {$wpdb->prefix}dgap_bookings b
+				LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = b.service_id
+				WHERE b.connection_id = %d
+				AND b.booking_date = %s
+				AND b.status IN ('pending', 'confirmed', 'reserved')",
 				$connection_id,
-				$date,
-				$end_time,
-				$start_time
-			)
+				$date
+			),
+			ARRAY_A
 		);
+
+		$count = 0;
+		foreach ( (array) $bookings as $bk ) {
+			$bk_start_ts = strtotime( $date . ' ' . substr( (string) $bk['start_time'], 0, 5 ) ) - ( absint( $bk['buffer_before'] ?? 0 ) * MINUTE_IN_SECONDS );
+			$bk_end_ts   = strtotime( $date . ' ' . substr( (string) $bk['end_time'], 0, 5 ) ) + ( absint( $bk['buffer_after'] ?? 0 ) * MINUTE_IN_SECONDS );
+			if ( $bk_start_ts < $cand_end_ts && $bk_end_ts > $cand_start_ts ) {
+				$count++;
+			}
+		}
 
 		return $count < $capacity;
 	}
