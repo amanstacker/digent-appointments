@@ -36,30 +36,34 @@ $dgap_extensions = [
 	[
 		'title'        => esc_html__( 'Google Calendar', 'digent-appointments' ),
 		'description'  => esc_html__( 'Sync appointments with Google Calendar and let customers add bookings in one click.', 'digent-appointments' ),
-		'slug'         => 'google_calendar',
-		'icon'         => 'dashicons-calendar-alt',
-		'settings_tab' => 'calendar',
+		'slug'             => 'google_calendar',
+		'icon'             => 'dashicons-calendar-alt',
+		'settings_tab'     => 'calendar',
+		'settings_section' => 'google',
 	],
 	[
-		'title'        => esc_html__( 'Outlook Calendar', 'digent-appointments' ),
-		'description'  => esc_html__( 'Sync appointments with Microsoft Outlook / 365 and offer one-click Outlook calendar links.', 'digent-appointments' ),
-		'slug'         => 'outlook_calendar',
-		'icon'         => 'dashicons-calendar-alt',
-		'settings_tab' => 'calendar',
+		'title'            => esc_html__( 'Outlook Calendar', 'digent-appointments' ),
+		'description'      => esc_html__( 'Sync appointments with Microsoft Outlook / 365 and offer one-click Outlook calendar links.', 'digent-appointments' ),
+		'slug'             => 'outlook_calendar',
+		'icon'             => 'dashicons-calendar-alt',
+		'settings_tab'     => 'calendar',
+		'settings_section' => 'outlook',
 	],
 	[
-		'title'        => esc_html__( 'Apple Calendar', 'digent-appointments' ),
-		'description'  => esc_html__( 'Sync via Apple iCloud CalDAV and provide one-click .ics downloads for Apple Calendar.', 'digent-appointments' ),
-		'slug'         => 'apple_calendar',
-		'icon'         => 'dashicons-calendar-alt',
-		'settings_tab' => 'calendar',
+		'title'            => esc_html__( 'Apple Calendar', 'digent-appointments' ),
+		'description'      => esc_html__( 'Sync via Apple iCloud CalDAV and provide one-click .ics downloads for Apple Calendar.', 'digent-appointments' ),
+		'slug'             => 'apple_calendar',
+		'icon'             => 'dashicons-calendar-alt',
+		'settings_tab'     => 'calendar',
+		'settings_section' => 'apple',
 	],
 	[
-		'title'        => esc_html__( 'Yahoo Calendar', 'digent-appointments' ),
-		'description'  => esc_html__( 'Allow customers to add confirmed or pending bookings directly to Yahoo Calendar.', 'digent-appointments' ),
-		'slug'         => 'yahoo_calendar',
-		'icon'         => 'dashicons-calendar-alt',
-		'settings_tab' => 'calendar',
+		'title'            => esc_html__( 'Yahoo Calendar', 'digent-appointments' ),
+		'description'      => esc_html__( 'Allow customers to add confirmed or pending bookings directly to Yahoo Calendar.', 'digent-appointments' ),
+		'slug'             => 'yahoo_calendar',
+		'icon'             => 'dashicons-calendar-alt',
+		'settings_tab'     => 'calendar',
+		'settings_section' => 'yahoo',
 	],
 	[
 		'title'        => esc_html__( 'Stripe Payments', 'digent-appointments' ),
@@ -239,7 +243,8 @@ $dgap_extensions = apply_filters( 'dgap_extensions_list', $dgap_extensions );
 				$icon         = ! empty( $dgap_extension['icon'] ) ? $dgap_extension['icon'] : 'dashicons-admin-plugins';
 				$is_active    = $is_pro_active && DGAPP_Modules::is_active( $slug );
 				$tab          = ! empty( $dgap_extension['settings_tab'] ) ? $dgap_extension['settings_tab'] : '';
-				$settings_url = admin_url( 'admin.php?page=digent-appointments-settings' . ( $tab ? '&tab=' . $tab : '' ) );
+				$section      = ! empty( $dgap_extension['settings_section'] ) ? $dgap_extension['settings_section'] : '';
+				$settings_url = admin_url( 'admin.php?page=digent-appointments-settings' . ( $tab ? '&tab=' . $tab : '' ) . ( $section ? '&section=' . $section : '' ) );
 			?>
 				<div class="dgap-extension-card <?php echo $is_pro_active ? ( $is_active ? 'is-active' : 'is-inactive' ) : 'is-pro-preview'; ?>" data-module="<?php echo esc_attr( $slug ); ?>">
 

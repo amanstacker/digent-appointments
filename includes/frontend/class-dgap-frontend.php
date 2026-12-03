@@ -131,7 +131,8 @@ class DGAP_Frontend {
 			'show_price_in_dropdown' => $show_price_in_dropdown ? '1' : '0',
 			'show_decimals'          => $show_decimals ? '1' : '0',
 			'currency_symbol'        => $currency_symbol,
-			'enabled_calendars'    => apply_filters( 'dgap_enabled_calendar_links', [] ),
+			'timezone'               => wp_timezone_string(),
+			'enabled_calendars'      => apply_filters( 'dgap_enabled_calendar_links', [] ),
 		];
 		$localize_data1 	=	apply_filters( 'dgap_localize_front_data', [] );
 

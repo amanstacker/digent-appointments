@@ -194,6 +194,7 @@ class DGAP_Email_Notification {
 
         $data       = self::format_email_data( $data, $status, $type );
         $email_body = self::parse_tags( $template, $data );
+        $email_body = apply_filters( 'dgap_email_body', $email_body, $type, $status, $data, $options );
 
         $to = '';
         if ( 'admin' === $type ) {
@@ -461,6 +462,8 @@ class DGAP_Email_Notification {
 
             '{site_name}'       => esc_html( get_bloginfo( 'name' ) ),
         ];
+
+        $tags = apply_filters( 'dgap_email_tags', $tags, $data );
 
         $template = str_replace(
             array_keys( $tags ),
