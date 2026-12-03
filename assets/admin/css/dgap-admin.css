@@ -4775,3 +4775,196 @@
 	color: #64748b;
 	font-size: 13px;
 }
+
+/* Utilities & Slide Panel Layout */
+.dgap-is-hidden {
+	display: none;
+}
+
+.dgap-worker-general-card {
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	padding: 16px;
+	background: #ffffff;
+	margin-bottom: 16px;
+}
+
+.dgap-worker-general-card h3 {
+	margin-top: 0;
+	margin-bottom: 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #f1f5f9;
+}
+
+.dgap-worker-top-grid {
+	display: flex;
+	gap: 16px;
+	align-items: stretch;
+	margin-bottom: 0;
+}
+
+.dgap-avatar-box {
+	flex: 0 0 170px;
+	box-sizing: border-box;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 4px;
+	padding: 14px 12px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.dgap-avatar-box-label {
+	display: block;
+	text-align: center;
+	margin-bottom: 10px;
+}
+
+.dgap-avatar-box .dgap-avatar-wrap {
+	margin: 0 auto 12px;
+}
+
+.dgap-avatar-box .dgap-avatar-actions {
+	justify-content: center;
+}
+
+.dgap-worker-basic-fields {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.dgap-field-reset {
+	margin: 0 !important;
+}
+
+.dgap-phone-code-select {
+	width: 70px;
+}
+
+.dgap-color-field-wrap {
+	margin-bottom: 0 !important;
+}
+
+.dgap-color-input {
+	display: block;
+	width: 56px;
+	height: 36px;
+	padding: 3px;
+	border: 1px solid #cbd5e1;
+	border-radius: 3px;
+	cursor: pointer;
+	background: #fff;
+}
+
+.dgap-color-hint {
+	display: block;
+	margin-top: 5px;
+}
+
+/* Admin Calendar Toolbar & Shortcode Builder */
+.dgap-cal-toolbar-right {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.dgap-cal-color-label {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #475569;
+}
+
+.dgap-cal-color-select {
+	min-width: 130px;
+}
+
+.dgap-fc-shortcode-box {
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 4px;
+	margin-top: 14px;
+	overflow: hidden;
+}
+
+.dgap-fc-shortcode-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 14px;
+	flex-wrap: wrap;
+}
+
+.dgap-fc-shortcode-left {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.dgap-fc-shortcode-icon {
+	color: #2563eb;
+}
+
+.dgap-fc-shortcode-code {
+	padding: 4px 10px;
+	background: #f1f5f9;
+	border: 1px solid #e2e8f0;
+	border-radius: 3px;
+	font-size: 12.5px;
+}
+
+.dgap-fc-shortcode-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.dgap-fc-builder-panel {
+	display: none;
+	padding: 14px;
+	border-top: 1px solid #e2e8f0;
+	background: #f8fafc;
+}
+
+.dgap-fc-builder-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.dgap-fc-builder-label {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	color: #475569;
+	margin-bottom: 4px;
+}
+
+.dgap-fc-builder-grid .dgap-fc-sc-opt {
+	width: 100%;
+}
+
+.dgap-fc-builder-checks {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	flex-wrap: wrap;
+	font-size: 13px;
+	color: #334155;
+}
+
+.dgap-fc-builder-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+}

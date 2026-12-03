@@ -253,4 +253,53 @@ document.addEventListener('DOMContentLoaded', function() {
     if (loaderEl) {
         loaderEl.style.display = 'none';
     }
+
+    // Frontend calendar shortcode builder
+    var codeEl   = document.getElementById('dgap-fc-shortcode-text');
+    var panelEl  = document.getElementById('dgap-fc-builder-panel');
+    var toggleEl = document.getElementById('dgap-fc-toggle-builder');
+    var copyEl   = document.getElementById('dgap-fc-copy-shortcode');
+
+    if (codeEl && panelEl && toggleEl && copyEl) {
+        function buildShortcode() {
+            var parts = ['[dgap_full_calendar'];
+            var view  = document.getElementById('dgap-sc-view').value;
+            var scope = document.getElementById('dgap-sc-scope').value;
+            var loc   = document.getElementById('dgap-sc-location').value;
+            var srv   = document.getElementById('dgap-sc-service').value;
+            var wrk   = document.getElementById('dgap-sc-worker').value;
+            var clr   = document.getElementById('dgap-sc-color').value;
+
+            if (view && view !== 'dayGridMonth') parts.push('view="' + view + '"');
+            if (scope && scope !== 'all')        parts.push('scope="' + scope + '"');
+            if (clr && clr !== 'status')         parts.push('color="' + clr + '"');
+            if (loc && loc !== '0')              parts.push('location="' + loc + '"');
+            if (srv && srv !== '0')              parts.push('service="' + srv + '"');
+            if (wrk && wrk !== '0')              parts.push('worker="' + wrk + '"');
+            if (!document.getElementById('dgap-sc-filters').checked)        parts.push('show_filters="0"');
+            if (!document.getElementById('dgap-sc-legend').checked)         parts.push('show_legend="0"');
+            if (!document.getElementById('dgap-sc-hide-cancelled').checked) parts.push('hide_cancelled="0"');
+
+            codeEl.textContent = parts.join(' ') + ']';
+        }
+
+        toggleEl.addEventListener('click', function() {
+            var isOpen = panelEl.style.display === 'block';
+            panelEl.style.display = isOpen ? 'none' : 'block';
+            toggleEl.textContent = isOpen ? 'Customize Options ▾' : 'Hide Options ▴';
+        });
+
+        document.querySelectorAll('.dgap-fc-sc-opt').forEach(function(el) {
+            el.addEventListener('change', buildShortcode);
+        });
+
+        copyEl.addEventListener('click', function() {
+            var txt = codeEl.textContent || '[dgap_full_calendar]';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt);
+            }
+            copyEl.textContent = 'Copied!';
+            setTimeout(function() { copyEl.textContent = 'Copy Shortcode'; }, 1500);
+        });
+    }
 });

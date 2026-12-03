@@ -144,24 +144,7 @@ function dgap_register_general_notifications_section() {
 add_action( 'admin_init', 'dgap_register_general_notifications_section' );
 
 function dgap_general_notifications_section_callback() {
-	$opts    = get_option( 'dgap_email_notifications_settings', [] );
-	$enabled = ! isset( $opts['enable_notifications'] ) || 1 === (int) $opts['enable_notifications'];
 	echo '<p>' . esc_html__( 'These settings apply to all email notifications globally.', 'digent-appointments' ) . '</p>';
-	?>
-	<script>
-	(function ($) {
-		function dgapSyncNotificationSubRows() {
-			const $toggle = $('input[type="checkbox"][name="dgap_email_notifications_settings[enable_notifications]"]');
-			if (!$toggle.length) return;
-			$('.dgap-notifications-sub-row').toggle($toggle.is(':checked'));
-		}
-		$(document).ready(dgapSyncNotificationSubRows);
-		$(document).on('change', 'input[type="checkbox"][name="dgap_email_notifications_settings[enable_notifications]"]', dgapSyncNotificationSubRows);
-	})(jQuery);
-	</script>
-	<?php if ( ! $enabled ) : ?>
-		<style>.dgap-notifications-sub-row { display: none; }</style>
-	<?php endif;
 }
 
 function dgap_render_reminder_timing_field() {
@@ -180,14 +163,14 @@ function dgap_render_reminder_timing_field() {
 		'custom' => esc_html__( 'Custom Time', 'digent-appointments' ),
 	];
 	?>
-	<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+	<div class="dgap-reminder-timing-row">
 		<select id="dgap_reminder_hours_before" name="dgap_email_notifications_settings[reminder_hours_before]">
 			<?php foreach ( $presets as $val => $label ) : ?>
 				<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $preset, $val ); ?>><?php echo esc_html( $label ); ?></option>
 			<?php endforeach; ?>
 		</select>
 
-		<span id="dgap-reminder-custom-wrap" style="<?php echo esc_attr( 'custom' === $preset ? 'display:inline-flex;align-items:center;gap:8px;' : 'display:none;align-items:center;gap:8px;' ); ?>">
+		<span id="dgap-reminder-custom-wrap" class="dgap-reminder-custom-wrap<?php echo 'custom' === $preset ? ' is-visible' : ''; ?>">
 			<input type="number" name="dgap_email_notifications_settings[reminder_custom_value]" value="<?php echo esc_attr( max( 1, $custom_value ) ); ?>" min="1" step="1" class="small-text" />
 			<select name="dgap_email_notifications_settings[reminder_custom_unit]">
 				<option value="minutes" <?php selected( $custom_unit, 'minutes' ); ?>><?php esc_html_e( 'Minutes Before', 'digent-appointments' ); ?></option>
@@ -197,13 +180,6 @@ function dgap_render_reminder_timing_field() {
 		</span>
 	</div>
 	<p class="description"><?php esc_html_e( 'How far in advance automated reminder emails should be sent.', 'digent-appointments' ); ?></p>
-	<script>
-	jQuery(function ($) {
-		$('#dgap_reminder_hours_before').on('change', function () {
-			$('#dgap-reminder-custom-wrap').css('display', $(this).val() === 'custom' ? 'inline-flex' : 'none');
-		});
-	});
-	</script>
 	<?php
 }
 
@@ -211,52 +187,28 @@ function dgap_notifications_test_email_callback() {
 	$default_to = get_option( 'admin_email' );
 	$nonce      = wp_create_nonce( 'dgap_send_test_email' );
 	?>
-	<div class="dgap-tool-card dgap-notifications-sub-row" style="margin-top:16px;">
+	<div class="dgap-tool-card dgap-notifications-sub-row dgap-test-email-card">
 		<div class="dgap-tool-card-info">
 			<h4><?php esc_html_e( 'Send Test Email', 'digent-appointments' ); ?></h4>
 			<p><?php esc_html_e( 'Verify your From Name, From Email, Reply-To, and WordPress/SMTP mail delivery.', 'digent-appointments' ); ?></p>
-			<span id="dgap-test-email-result" style="display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;"></span>
+			<span id="dgap-test-email-result" class="dgap-test-email-result"></span>
 		</div>
 		<div class="dgap-tool-inline-form">
-			<input type="email" id="dgap_test_email_to" value="<?php echo esc_attr( $default_to ); ?>" placeholder="<?php esc_attr_e( 'recipient@example.com', 'digent-appointments' ); ?>" class="regular-text" style="height:36px;" />
-			<button type="button" id="dgap-send-test-email-btn" class="button button-secondary dgap-tool-btn">
+			<input type="email" id="dgap_test_email_to" value="<?php echo esc_attr( $default_to ); ?>" placeholder="<?php esc_attr_e( 'recipient@example.com', 'digent-appointments' ); ?>" class="regular-text dgap-test-email-input" />
+			<button
+				type="button"
+				id="dgap-send-test-email-btn"
+				class="button button-secondary dgap-tool-btn"
+				data-nonce="<?php echo esc_attr( $nonce ); ?>"
+				data-msg-invalid="<?php esc_attr_e( 'Please enter a valid email address.', 'digent-appointments' ); ?>"
+				data-msg-fail="<?php esc_attr_e( 'Failed to send test email.', 'digent-appointments' ); ?>"
+				data-msg-req-fail="<?php esc_attr_e( 'Request failed.', 'digent-appointments' ); ?>"
+			>
 				<span class="dashicons dashicons-email-alt"></span>
 				<span><?php esc_html_e( 'Send Test Email', 'digent-appointments' ); ?></span>
 			</button>
 		</div>
 	</div>
-	<script>
-	jQuery(function ($) {
-		$('#dgap-send-test-email-btn').on('click', function () {
-			const $btn = $(this);
-			const $res = $('#dgap-test-email-result');
-			const to   = $('#dgap_test_email_to').val().trim();
-
-			$res.text('').css('color', '');
-			if (!to) {
-				$res.css('color', '#dc2626').text('<?php echo esc_js( __( 'Please enter a valid email address.', 'digent-appointments' ) ); ?>');
-				return;
-			}
-
-			$btn.prop('disabled', true);
-			$.post(ajaxurl, {
-				action: 'dgap_send_test_email',
-				_dgap_nonce: '<?php echo esc_js( $nonce ); ?>',
-				to: to
-			}, function (response) {
-				$btn.prop('disabled', false);
-				if (response && response.success) {
-					$res.css('color', '#059669').text(response.data);
-				} else {
-					$res.css('color', '#dc2626').text((response && response.data) ? response.data : '<?php echo esc_js( __( 'Failed to send test email.', 'digent-appointments' ) ); ?>');
-				}
-			}).fail(function () {
-				$btn.prop('disabled', false);
-				$res.css('color', '#dc2626').text('<?php echo esc_js( __( 'Request failed.', 'digent-appointments' ) ); ?>');
-			});
-		});
-	});
-	</script>
 	<?php
 }
 

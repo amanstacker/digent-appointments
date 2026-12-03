@@ -114,23 +114,5 @@ if ( ! function_exists( 'dgap_render_email_templates_section' ) ) {
 		endforeach;
 
 		do_action( 'dgap_after_email_templates_section', $type );
-		?>
-		<script>
-		jQuery(function ($) {
-			$(document).off('click.dgapTagCopy').on('click.dgapTagCopy', '.dgap-copy-tag', function () {
-				const $el = $(this);
-				const tag = $el.data('tag');
-				if (navigator.clipboard && tag) {
-					navigator.clipboard.writeText(tag).then(function () {
-						$el.addClass('is-copied');
-						setTimeout(function () {
-							$el.removeClass('is-copied');
-						}, 700);
-					});
-				}
-			});
-		});
-		</script>
-		<?php
 	}
 }

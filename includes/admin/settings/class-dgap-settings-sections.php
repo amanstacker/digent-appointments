@@ -172,12 +172,7 @@ class DGAP_Settings_Sections {
 			'dgap_general_display',
 			'',
 			static function () {
-				$opts       = get_option( 'dgap_general_settings', [] );
-				$show_price = ! isset( $opts['show_price'] ) || 1 === (int) $opts['show_price'];
 				echo '<p>' . esc_html__( 'Configure how service prices and currency symbols appear on booking forms and emails.', 'digent-appointments' ) . '</p>';
-				if ( ! $show_price ) {
-					echo '<style>.dgap-price-child-row { display: none; }</style>';
-				}
 			},
 			'dgap_general_display'
 		);
@@ -322,24 +317,7 @@ class DGAP_Settings_Sections {
 			'dgap_advanced_recaptcha',
 			'',
 			static function () {
-				$adv_opts = get_option( 'dgap_advanced_settings', [] );
-				$enabled  = ! empty( $adv_opts['recaptcha_enabled'] );
 				echo '<p>' . esc_html__( 'Protect your public booking forms from spam submissions. Choose v2 to toggle reCaptcha per form in the Form Builder, or v3 for automatic site-wide protection across all booking forms.', 'digent-appointments' ) . '</p>';
-				?>
-				<script>
-				(function ($) {
-					function dgapSyncRecaptchaSubRows() {
-						const $toggle = $('input[type="checkbox"][name="dgap_advanced_settings[recaptcha_enabled]"]');
-						if (!$toggle.length) return;
-						$('.dgap-recaptcha-sub-row').toggle($toggle.is(':checked'));
-					}
-					$(document).ready(dgapSyncRecaptchaSubRows);
-					$(document).on('change', 'input[type="checkbox"][name="dgap_advanced_settings[recaptcha_enabled]"]', dgapSyncRecaptchaSubRows);
-				})(jQuery);
-				</script>
-				<?php if ( ! $enabled ) : ?>
-					<style>.dgap-recaptcha-sub-row { display: none; }</style>
-				<?php endif;
 			},
 			'dgap_advanced_recaptcha'
 		);
@@ -524,24 +502,7 @@ class DGAP_Settings_Sections {
 			'dgap_advanced_gdpr',
 			'',
 			static function () {
-				$adv_opts = get_option( 'dgap_advanced_settings', [] );
-				$enabled  = ! empty( $adv_opts['gdpr_enabled'] );
 				echo '<p>' . esc_html__( 'Add a privacy consent checkbox and Privacy Policy link to your public booking forms.', 'digent-appointments' ) . '</p>';
-				?>
-				<script>
-				(function ($) {
-					function dgapSyncGdprSubRows() {
-						const $toggle = $('input[type="checkbox"][name="dgap_advanced_settings[gdpr_enabled]"]');
-						if (!$toggle.length) return;
-						$('.dgap-gdpr-sub-row').toggle($toggle.is(':checked'));
-					}
-					$(document).ready(dgapSyncGdprSubRows);
-					$(document).on('change', 'input[type="checkbox"][name="dgap_advanced_settings[gdpr_enabled]"]', dgapSyncGdprSubRows);
-				})(jQuery);
-				</script>
-				<?php if ( ! $enabled ) : ?>
-					<style>.dgap-gdpr-sub-row { display: none; }</style>
-				<?php endif;
 			},
 			'dgap_advanced_gdpr'
 		);
@@ -650,41 +611,11 @@ class DGAP_Settings_Sections {
 				</div>
 				<button type="button" class="button button-small dgap-css-clear-btn" id="dgap-css-clear-btn"><?php esc_html_e( 'Clear', 'digent-appointments' ); ?></button>
 			</div>
-			<textarea id="dgap_custom_frontend_css" name="dgap_advanced_settings[custom_frontend_css]" rows="12" class="large-text code"><?php echo esc_textarea( $css ); ?></textarea>
+			<textarea id="dgap_custom_frontend_css" name="dgap_advanced_settings[custom_frontend_css]" rows="12" class="large-text code"<?php echo false !== $cm_settings ? ' data-cm-settings="' . esc_attr( wp_json_encode( $cm_settings ) ) . '"' : ''; ?>><?php echo esc_textarea( $css ); ?></textarea>
 			<p class="description">
 				<?php esc_html_e( 'Press Ctrl+Space for CSS autocomplete. Applied to all public booking forms.', 'digent-appointments' ); ?>
 			</p>
 		</div>
-		<?php if ( false !== $cm_settings ) : ?>
-			<script>
-			jQuery(function ($) {
-				const textarea = document.getElementById('dgap_custom_frontend_css');
-				if (!textarea || !wp || !wp.codeEditor) return;
-
-				const editorInstance = wp.codeEditor.initialize(textarea, <?php echo wp_json_encode( $cm_settings ); ?>);
-				const cm = editorInstance && editorInstance.codemirror ? editorInstance.codemirror : null;
-				if (!cm) return;
-
-				cm.on('change', function () {
-					cm.save();
-				});
-
-				$(document).on('click', '.dgap-css-chip', function () {
-					const snippet = $(this).data('snippet');
-					const current = cm.getValue();
-					const nextVal = current.trim() ? current.replace(/\s*$/, '\n\n') + snippet : snippet;
-					cm.setValue(nextVal);
-					cm.focus();
-				});
-
-				$('#dgap-css-clear-btn').on('click', function () {
-					cm.setValue('');
-					cm.save();
-					cm.focus();
-				});
-			});
-			</script>
-		<?php endif; ?>
 		<?php
 	}
 
@@ -888,64 +819,6 @@ class DGAP_Settings_Sections {
 		if ( file_exists( $confirm_modal_path ) ) {
 			include $confirm_modal_path;
 		}
-		?>
-		<script>
-		(function ($) {
-			let pendingResetUrl = null;
-
-			$(document).on('click', '.dgap-reset-confirm-trigger', function (e) {
-				e.preventDefault();
-				const $trigger = $(this);
-				pendingResetUrl = $trigger.attr('href');
-
-				const $modal   = $('#dgap-confirm-modal');
-				const $icon    = $('#dgap-confirm-icon');
-				const $proceed = $('#dgap-confirm-proceed');
-
-				$('#dgap-confirm-error').hide().text('');
-				$('#dgap-confirm-title').text($trigger.data('confirm-title') || '<?php echo esc_js( __( 'Confirm Action', 'digent-appointments' ) ); ?>');
-				$('#dgap-confirm-message').text($trigger.data('confirm-message') || '');
-
-				$icon.removeClass('is-emerald').addClass('is-danger');
-				$icon.find('.dashicons')
-					.removeClass('dashicons-yes-alt dashicons-trash')
-					.addClass('dashicons-warning');
-
-				$proceed.addClass('is-danger')
-					.prop('disabled', false)
-					.text($trigger.data('confirm-text') || '<?php echo esc_js( __( 'Confirm & Proceed', 'digent-appointments' ) ); ?>');
-
-				$modal.fadeIn(140);
-			});
-
-			$(document).on('click', '#dgap-confirm-proceed', function () {
-				if (!pendingResetUrl) {
-					return;
-				}
-				const targetUrl = pendingResetUrl;
-				pendingResetUrl = null;
-				$(this).prop('disabled', true).text('<?php echo esc_js( __( 'Processing...', 'digent-appointments' ) ); ?>');
-				window.location.href = targetUrl;
-			});
-
-			$(document).on('click', '#dgap-confirm-cancel', function () {
-				pendingResetUrl = null;
-			});
-
-			$(document).on('click', '#dgap-confirm-modal', function (e) {
-				if (e.target === this) {
-					pendingResetUrl = null;
-				}
-			});
-
-			$(document).on('keydown', function (e) {
-				if (e.key === 'Escape') {
-					pendingResetUrl = null;
-				}
-			});
-		})(jQuery);
-		</script>
-		<?php
 	}
 
 	public function handle_flush_cache() {
@@ -1437,50 +1310,6 @@ class DGAP_Settings_Sections {
 				</div>
 			</div>
 		</div>
-
-		<script>
-		(function ($) {
-			$(document).on('click', '#dgap-submit-ticket-btn', function () {
-				const $btn = $(this);
-				const $msg = $('#dgap-ticket-message');
-				const subject = $('#dgap_ticket_subject').val().trim();
-				const email   = $('#dgap_ticket_email').val().trim();
-				const desc    = $('#dgap_detailed_description').val().trim();
-
-				$msg.hide().removeClass('is-success is-error').text('');
-
-				if (!subject || !email || !desc) {
-					$msg.addClass('is-error').text('<?php echo esc_js( __( 'All fields are required.', 'digent-appointments' ) ); ?>').show();
-					return;
-				}
-
-				$btn.prop('disabled', true);
-				$btn.find('.dgap-btn-text').text('<?php echo esc_js( __( 'Sending...', 'digent-appointments' ) ); ?>');
-
-				$.post(dgap_admin.ajax_url, {
-					action: 'dgap_submit_support_ticket',
-					_dgap_nonce: dgap_admin.nonce,
-					ticket_subject: subject,
-					ticket_email: email,
-					detailed_description: desc
-				}, function (res) {
-					if (res && res.success) {
-						$msg.addClass('is-success').text(res.data || '<?php echo esc_js( __( 'Your support ticket has been submitted successfully.', 'digent-appointments' ) ); ?>').show();
-						$('#dgap_ticket_subject').val('');
-						$('#dgap_detailed_description').val('');
-					} else {
-						const err = (res && res.data && res.data.message) ? res.data.message : (res && res.data ? res.data : '<?php echo esc_js( __( 'Something went wrong. Please try again.', 'digent-appointments' ) ); ?>');
-						$msg.addClass('is-error').text(err).show();
-					}
-				}).fail(function () {
-					$msg.addClass('is-error').text('<?php echo esc_js( __( 'Request failed. Please try again.', 'digent-appointments' ) ); ?>').show();
-				}).always(function () {
-					$btn.prop('disabled', false);
-					$btn.find('.dgap-btn-text').text('<?php echo esc_js( __( 'Submit Ticket', 'digent-appointments' ) ); ?>');
-				});
-			});
-		})(jQuery);
-		</script>
 		<?php
 	}
 

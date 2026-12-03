@@ -1,5 +1,5 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
-<div id="dgap-slide-panel" style="display:none;">
+<div id="dgap-slide-panel" class="dgap-is-hidden">
 
 	<!-- ================= Header ================= -->
 	<div class="dgap-panel-header">
@@ -98,10 +98,10 @@
 			<div class="dgap-section">
 				<h3><?php esc_html_e( 'Appearance', 'digent-appointments' ); ?></h3>
 
-				<p style="margin-bottom:0;">
+				<p class="dgap-color-field-wrap">
 					<label><?php esc_html_e( 'Color Code', 'digent-appointments' ); ?></label>
-					<input type="color" name="color" value="#2563eb" style="display:block;width:56px;height:36px;padding:3px;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:#fff;">
-					<span class="dgap-muted" style="display:block;margin-top:5px;">
+					<input type="color" name="color" value="#2563eb" class="dgap-color-input">
+					<span class="dgap-muted dgap-color-hint">
 						<?php esc_html_e( 'Used on calendars, service badges, and booking lists.', 'digent-appointments' ); ?>
 					</span>
 				</p>
@@ -122,7 +122,7 @@
 		<!-- ================= Sticky Footer ================= -->
 		<div class="dgap-panel-footer">
 
-			<div class="dgap-footer-error" style="display:none;"></div>
+			<div class="dgap-footer-error dgap-is-hidden"></div>
 
 			<div class="dgap-footer-actions">
 				<button type="button" class="button button-secondary dgap-btn dgap-close">

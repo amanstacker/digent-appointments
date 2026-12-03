@@ -1129,3 +1129,43 @@
 	font-size: 13px;
 	line-height: 1.55;
 }
+
+.dgap-reminder-timing-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.dgap-reminder-custom-wrap {
+	display: none;
+	align-items: center;
+	gap: 8px;
+}
+
+.dgap-reminder-custom-wrap.is-visible {
+	display: inline-flex;
+}
+
+.dgap-test-email-card {
+	margin-top: 16px;
+}
+
+.dgap-test-email-result {
+	display: inline-block;
+	margin-top: 6px;
+	font-size: 12.5px;
+	font-weight: 600;
+}
+
+.dgap-test-email-result.is-success {
+	color: #059669;
+}
+
+.dgap-test-email-result.is-error {
+	color: #dc2626;
+}
+
+.dgap-test-email-input {
+	height: 36px;
+}
