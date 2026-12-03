@@ -150,11 +150,11 @@ $dgap_extensions = [
 		'settings_tab' => 'general',
 	],
 	[
-		'title'        => esc_html__( 'Analytics & Reports', 'digent-appointments' ),
-		'description'  => esc_html__( 'Detailed revenue reports, booking trends, worker performance metrics, and CSV export.', 'digent-appointments' ),
-		'slug'         => 'reports',
-		'icon'         => 'dashicons-analytics',
-		'settings_tab' => 'tools',
+		'title'         => esc_html__( 'Analytics & Reports', 'digent-appointments' ),
+		'description'   => esc_html__( 'Detailed revenue reports, booking trends, worker performance metrics, and CSV export.', 'digent-appointments' ),
+		'slug'          => 'reports',
+		'icon'          => 'dashicons-analytics',
+		'settings_page' => 'digent-appointments-reports',
 	],
 	[
 		'title'        => esc_html__( 'Zapier & Webhook Integrations', 'digent-appointments' ),
@@ -244,7 +244,10 @@ $dgap_extensions = apply_filters( 'dgap_extensions_list', $dgap_extensions );
 				$is_active    = $is_pro_active && DGAPP_Modules::is_active( $slug );
 				$tab          = ! empty( $dgap_extension['settings_tab'] ) ? $dgap_extension['settings_tab'] : '';
 				$section      = ! empty( $dgap_extension['settings_section'] ) ? $dgap_extension['settings_section'] : '';
-				$settings_url = admin_url( 'admin.php?page=digent-appointments-settings' . ( $tab ? '&tab=' . $tab : '' ) . ( $section ? '&section=' . $section : '' ) );
+				$custom_page  = ! empty( $dgap_extension['settings_page'] ) ? $dgap_extension['settings_page'] : '';
+				$settings_url = $custom_page
+					? admin_url( 'admin.php?page=' . $custom_page )
+					: admin_url( 'admin.php?page=digent-appointments-settings' . ( $tab ? '&tab=' . $tab : '' ) . ( $section ? '&section=' . $section : '' ) );
 			?>
 				<div class="dgap-extension-card <?php echo $is_pro_active ? ( $is_active ? 'is-active' : 'is-inactive' ) : 'is-pro-preview'; ?>" data-module="<?php echo esc_attr( $slug ); ?>">
 
