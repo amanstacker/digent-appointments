@@ -7,10 +7,10 @@ require_once __DIR__ . '/template-helper.php';
 
 function dgap_register_employee_email_notifications_section() {
 	add_settings_section(
-		'dgap_email_notifications_employee_email',
+		'dgap_email_notifications_workers_email',
 		'',
 		'dgap_employee_email_notifications_section_callback',
-		'dgap_email_notifications_employee_email'
+		'dgap_email_notifications_workers_email'
 	);
 }
 add_action( 'admin_init', 'dgap_register_employee_email_notifications_section' );

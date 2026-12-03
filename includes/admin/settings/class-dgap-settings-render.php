@@ -19,9 +19,9 @@ class DGAP_Settings_Render {
 				'label'    => esc_html__( 'Email Notifications', 'digent-appointments' ),
 				'sections' => [
 					'general'        => esc_html__( 'General', 'digent-appointments' ),
-					'admin_email'    => esc_html__( 'Admin Email', 'digent-appointments' ),
-					'employee_email' => esc_html__( 'Employee Email', 'digent-appointments' ),
-					'customer_email' => esc_html__( 'Customer Email', 'digent-appointments' ),
+					'admin_email'    => esc_html__( 'Admin Templates', 'digent-appointments' ),
+					'workers_email'  => esc_html__( 'Workers Templates', 'digent-appointments' ),
+					'customer_email' => esc_html__( 'Customer Templates', 'digent-appointments' ),
 				],
 			],
 			'advanced' => [

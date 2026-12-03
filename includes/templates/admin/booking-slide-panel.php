@@ -67,10 +67,9 @@
 						<input
 							type="text"
 							name="phone_dial_code"
-							class="dgap-phone-dial-code"
+							class="dgap-phone-dial-code dgap-phone-code-select"
 							placeholder="+91"
 							pattern="^\+?[0-9]+$"
-							style="width:70px;"
 							required
 						>
 						<input
@@ -141,11 +140,13 @@
 				</select>
 			</div>
 
+			<?php do_action( 'dgap_booking_panel_after_fields' ); ?>
+
 		</div>
 
 		<!-- ================= Footer ================= -->
 		<div class="dgap-panel-footer">
-			<div class="dgap-footer-error" style="display:none;"></div>
+			<div class="dgap-footer-error dgap-is-hidden"></div>
 
 			<div class="dgap-footer-actions">
 				<button type="button" class="button button-secondary dgap-close">

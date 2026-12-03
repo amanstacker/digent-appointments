@@ -91,7 +91,7 @@ $dgap_extensions = [
 		'description'  => esc_html__( 'Send automated booking confirmations and reminders via SMS (Twilio).', 'digent-appointments' ),
 		'slug'         => 'sms_notifications',
 		'icon'         => 'dashicons-smartphone',
-		'settings_tab' => 'email_notifications',
+		'settings_tab' => 'sms_notifications',
 	],
 	[
 		'title'        => esc_html__( 'WhatsApp Notifications', 'digent-appointments' ),

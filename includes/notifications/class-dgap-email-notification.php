@@ -150,6 +150,15 @@ class DGAP_Email_Notification {
      * */
     public static function send_notification_email( $status, $data, $type ) {
 
+        /**
+         * Fires for every booking notification lifecycle event (independent of email enabled state).
+         *
+         * @param string $status Booking status or event ('pending', 'confirmed', 'cancelled', 'abandoned', 'urgent_reminder', 'expired', etc.).
+         * @param array  $data   Booking data payload.
+         * @param string $type   Recipient type ('admin', 'customer', 'employee').
+         */
+        do_action( 'dgap_booking_notification_event', $status, $data, $type );
+
         if ( empty( self::$email_templates ) ) {
             if ( ! function_exists( 'dgap_email_notification_templates_clbk' ) ) {
                 $tpl_file = DGAP_PLUGIN_DIR_PATH . 'includes/admin/settings/email-templates/notification-emails.php';
@@ -434,7 +443,7 @@ class DGAP_Email_Notification {
      * @return  $template   array
      * @since   1.1
      * */
-    private static function parse_tags( $template, $data ) {
+    public static function parse_tags( $template, $data ) {
 
         $tags = [
             '{booking_id}'      => esc_html( $data['booking_id'] ?? '' ),
