@@ -103,9 +103,9 @@ $dgap_extensions = [
 	[
 		'title'        => esc_html__( 'Service-Based Email Templates', 'digent-appointments' ),
 		'description'  => esc_html__( 'Create custom service-specific email templates for customers, staff, and admins by booking status.', 'digent-appointments' ),
-		'slug'         => 'email-automation',
-		'icon'         => 'dashicons-email-alt',
-		'settings_tab' => 'email_notifications',
+		'slug'          => 'email-automation',
+		'icon'          => 'dashicons-email-alt',
+		'settings_page' => 'digent-appointments-email-templates',
 	],
 	[
 		'title'        => esc_html__( 'Worker & Resource Manager', 'digent-appointments' ),
@@ -122,32 +122,11 @@ $dgap_extensions = [
 		'settings_tab' => 'general',
 	],
 	[
-		'title'        => esc_html__( 'Custom Booking Forms', 'digent-appointments' ),
-		'description'  => esc_html__( 'Create custom fields, file uploads, conditional logic, and tailored intake questions.', 'digent-appointments' ),
-		'slug'         => 'forms',
-		'icon'         => 'dashicons-feedback',
-		'settings_tab' => 'advanced',
-	],
-	[
-		'title'        => esc_html__( 'Dynamic & Tiered Pricing', 'digent-appointments' ),
-		'description'  => esc_html__( 'Apply peak-hour surge pricing, weekend rates, seasonal discounts, and group pricing.', 'digent-appointments' ),
-		'slug'         => 'pricing',
-		'icon'         => 'dashicons-chart-line',
-		'settings_tab' => 'payments',
-	],
-	[
-		'title'        => esc_html__( 'Smart Waitlist Queue', 'digent-appointments' ),
-		'description'  => esc_html__( 'Automatically fill cancelled slots with priority waitlist customers.', 'digent-appointments' ),
-		'slug'         => 'waitlist',
-		'icon'         => 'dashicons-hourglass',
-		'settings_tab' => 'general',
-	],
-	[
 		'title'        => esc_html__( 'Client Portal & Self-Service', 'digent-appointments' ),
 		'description'  => esc_html__( 'Allow clients to view, reschedule, cancel appointments, and access booking history.', 'digent-appointments' ),
 		'slug'         => 'client-dashboard',
 		'icon'         => 'dashicons-id-alt',
-		'settings_tab' => 'general',
+		'settings_tab' => 'general&section=client_portal',
 	],
 	[
 		'title'         => esc_html__( 'Analytics & Reports', 'digent-appointments' ),
