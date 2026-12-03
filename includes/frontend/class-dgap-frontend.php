@@ -49,19 +49,21 @@ class DGAP_Frontend {
 	 * Enqueue frontend CSS & JS
 	 */
 	public function enqueue_assets() {
+		$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+
 		// CSS
 		wp_register_style(
 		    'dgap-forms-shared',
-		    DGAP_PLUGIN_DIR_URL . 'assets/shared/css/dgap-forms.css',
+		    DGAP_PLUGIN_DIR_URL . "assets/shared/css/dgap-forms{$min}.css",
 		    [],
-		    filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/shared/css/dgap-forms.css' )
+		    filemtime( DGAP_PLUGIN_DIR_PATH . "assets/shared/css/dgap-forms{$min}.css" )
 		);
 
 		wp_register_style(
 		    'dgap-frontend',
-		    DGAP_PLUGIN_DIR_URL . 'assets/frontend/css/dgap-frontend.css',
+		    DGAP_PLUGIN_DIR_URL . "assets/frontend/css/dgap-frontend{$min}.css",
 		    ['dgap-forms-shared'],
-		    filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/frontend/css/dgap-frontend.css' )
+		    filemtime( DGAP_PLUGIN_DIR_PATH . "assets/frontend/css/dgap-frontend{$min}.css" )
 		);
 
 		wp_register_style(
@@ -73,9 +75,9 @@ class DGAP_Frontend {
 
 		wp_register_style(
 		    'dgap-frontend-calendar',
-		    DGAP_PLUGIN_DIR_URL . 'assets/frontend/css/dgap-frontend-calendar.css',
+		    DGAP_PLUGIN_DIR_URL . "assets/frontend/css/dgap-frontend-calendar{$min}.css",
 		    [],
-		    filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/frontend/css/dgap-frontend-calendar.css' )
+		    filemtime( DGAP_PLUGIN_DIR_PATH . "assets/frontend/css/dgap-frontend-calendar{$min}.css" )
 		);
 
 		// Register scripts
@@ -97,17 +99,17 @@ class DGAP_Frontend {
 
 		wp_register_script(
 		    'dgap-frontend-calendar',
-		    DGAP_PLUGIN_DIR_URL . 'assets/frontend/js/dgap-frontend-calendar.js',
+		    DGAP_PLUGIN_DIR_URL . "assets/frontend/js/dgap-frontend-calendar{$min}.js",
 		    [ 'jquery', 'dgap-fullcalendar' ],
-		    filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/frontend/js/dgap-frontend-calendar.js' ),
+		    filemtime( DGAP_PLUGIN_DIR_PATH . "assets/frontend/js/dgap-frontend-calendar{$min}.js" ),
 		    true
 		);
 
 		wp_register_script(
 		    'dgap-frontend',
-		    DGAP_PLUGIN_DIR_URL . 'assets/frontend/js/dgap-frontend.js',
+		    DGAP_PLUGIN_DIR_URL . "assets/frontend/js/dgap-frontend{$min}.js",
 		    [ 'jquery', 'dgap-flatpickr', 'wp-i18n' ],
-		    filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/frontend/js/dgap-frontend.js' ),
+		    filemtime( DGAP_PLUGIN_DIR_PATH . "assets/frontend/js/dgap-frontend{$min}.js" ),
 		    true
 		);
 

@@ -47,11 +47,12 @@ class DGAP_Admin {
     }
 
 	public function enqueue_menu_heading_styles() {
+		$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 		wp_enqueue_style(
 			'dgap-admin-menu',
-			DGAP_PLUGIN_DIR_URL . 'assets/admin/css/dgap-admin-menu.css',
+			DGAP_PLUGIN_DIR_URL . "assets/admin/css/dgap-admin-menu{$min}.css",
 			[],
-			(string) @filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/css/dgap-admin-menu.css' )
+			(string) @filemtime( DGAP_PLUGIN_DIR_PATH . "assets/admin/css/dgap-admin-menu{$min}.css" )
 		);
 	}
 
@@ -68,19 +69,20 @@ class DGAP_Admin {
         wp_enqueue_media();
         wp_enqueue_script( 'jquery-ui-datepicker' );
         
-        $css_ver = filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/css/dgap-admin.css' );
-        $js_ver  = filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/js/dgap-admin.js' );
+        $min     = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+        $css_ver = filemtime( DGAP_PLUGIN_DIR_PATH . "assets/admin/css/dgap-admin{$min}.css" );
+        $js_ver  = filemtime( DGAP_PLUGIN_DIR_PATH . "assets/admin/js/dgap-admin{$min}.js" );
         
         wp_enqueue_style(
             'dgap-admin',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/css/dgap-admin.css',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/css/dgap-admin{$min}.css",
             [],
             $css_ver
         );
 
         wp_enqueue_script(
             'dgap-admin-functions',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/js/dgap-admin-functions.js',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/js/dgap-admin-functions{$min}.js",
             [ 'jquery' ],
             DGAP_VERSION,
             true
@@ -88,7 +90,7 @@ class DGAP_Admin {
         
         wp_enqueue_script(
             'dgap-admin',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/js/dgap-admin.js',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/js/dgap-admin{$min}.js",
             ['jquery', 'dgap-admin-functions'],
             $js_ver,
             true
@@ -102,7 +104,7 @@ class DGAP_Admin {
         );
         wp_enqueue_style(
             'dgap-vacations',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/css/dgap-vacations.css',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/css/dgap-vacations{$min}.css",
             [],
             DGAP_VERSION
         );
@@ -131,20 +133,21 @@ class DGAP_Admin {
         // Only load assets on our plugin pages
         if (strpos($hook, 'digent-appointments-settings') === false) return;
                 
+        $min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 
         wp_enqueue_style(
             'dgap-settings',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/css/dgap-settings.css',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/css/dgap-settings{$min}.css",
             [],
-            (string) @filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/css/dgap-settings.css' )
+            (string) @filemtime( DGAP_PLUGIN_DIR_PATH . "assets/admin/css/dgap-settings{$min}.css" )
         );
 
         // JS
         wp_enqueue_script(
             'dgap-settings',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/js/dgap-settings.js',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/js/dgap-settings{$min}.js",
             ['jquery'],
-            (string) @filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/js/dgap-settings.js' ),
+            (string) @filemtime( DGAP_PLUGIN_DIR_PATH . "assets/admin/js/dgap-settings{$min}.js" ),
             true
         );        
 
@@ -159,6 +162,8 @@ class DGAP_Admin {
             return;
         }
 
+        $min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+
         // FullCalendar JS
         wp_enqueue_script(
             'dgap-fullcalendar',
@@ -171,9 +176,9 @@ class DGAP_Admin {
         // Your custom JS to initialize calendar
         wp_enqueue_script(
             'dgap-calendar',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/js/dgap-calendar.js',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/js/dgap-calendar{$min}.js",
             [ 'jquery', 'dgap-fullcalendar' ],
-            filemtime( DGAP_PLUGIN_DIR_PATH . 'assets/admin/js/dgap-calendar.js' ),
+            filemtime( DGAP_PLUGIN_DIR_PATH . "assets/admin/js/dgap-calendar{$min}.js" ),
             true
         );
         
@@ -185,23 +190,25 @@ class DGAP_Admin {
         // Load only on digent Bookings Form page
         if (strpos($hook, 'digent-appointments-forms') === false) return;
 
+        $min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+
         wp_enqueue_style(
             'dgap-forms-shared',
-            DGAP_PLUGIN_DIR_URL . 'assets/shared/css/dgap-forms.css',
+            DGAP_PLUGIN_DIR_URL . "assets/shared/css/dgap-forms{$min}.css",
             [],
             DGAP_VERSION
         );
 
         wp_enqueue_style(
             'dgap-booking-form',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/css/dgap-booking-form.css',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/css/dgap-booking-form{$min}.css",
             ['dgap-forms-shared'],
             DGAP_VERSION
         );
 
         wp_enqueue_script(
             'dgap-forms-shared',
-            DGAP_PLUGIN_DIR_URL . 'assets/shared/js/dgap-forms.js',
+            DGAP_PLUGIN_DIR_URL . "assets/shared/js/dgap-forms{$min}.js",
             [ 'jquery' ],
             DGAP_VERSION,
             true
@@ -209,7 +216,7 @@ class DGAP_Admin {
         
         wp_enqueue_script(
             'dgap-booking-form',
-            DGAP_PLUGIN_DIR_URL . 'assets/admin/js/dgap-booking-form.js',
+            DGAP_PLUGIN_DIR_URL . "assets/admin/js/dgap-booking-form{$min}.js",
             [ 'jquery', 'dgap-forms-shared' ],
             DGAP_VERSION,
             true
@@ -217,7 +224,7 @@ class DGAP_Admin {
 
         wp_enqueue_style(
             'dgap-frontend-css',
-            DGAP_PLUGIN_DIR_URL . 'assets/frontend/css/dgap-frontend.css',
+            DGAP_PLUGIN_DIR_URL . "assets/frontend/css/dgap-frontend{$min}.css",
             [],
             DGAP_VERSION
         );
