@@ -94,13 +94,6 @@ $dgap_extensions = [
 		'settings_tab' => 'sms_notifications',
 	],
 	[
-		'title'        => esc_html__( 'WhatsApp Notifications', 'digent-appointments' ),
-		'description'  => esc_html__( 'Send automated booking confirmations and reminders via WhatsApp (Twilio / UltraMsg).', 'digent-appointments' ),
-		'slug'         => 'whatsapp_notifications',
-		'icon'         => 'dashicons-format-chat',
-		'settings_tab' => 'email_notifications',
-	],
-	[
 		'title'        => esc_html__( 'Service-Based Email Templates', 'digent-appointments' ),
 		'description'  => esc_html__( 'Create custom service-specific email templates for customers, staff, and admins by booking status.', 'digent-appointments' ),
 		'slug'          => 'email-automation',
@@ -108,18 +101,11 @@ $dgap_extensions = [
 		'settings_page' => 'digent-appointments-email-templates',
 	],
 	[
-		'title'        => esc_html__( 'Worker & Resource Manager', 'digent-appointments' ),
-		'description'  => esc_html__( 'Manage multiple worker members, custom working hours, breaks, and service assignments.', 'digent-appointments' ),
-		'slug'         => 'worker',
-		'icon'         => 'dashicons-groups',
-		'settings_tab' => 'general',
-	],
-	[
-		'title'        => esc_html__( 'Multi-Location Support', 'digent-appointments' ),
-		'description'  => esc_html__( 'Create multiple branches with separate connections, addresses, and worker assignments.', 'digent-appointments' ),
-		'slug'         => 'locations',
-		'icon'         => 'dashicons-location-alt',
-		'settings_tab' => 'general',
+		'title'         => esc_html__( 'Worker Portal & Self-Service', 'digent-appointments' ),
+		'description'   => esc_html__( 'Link or create WordPress accounts for workers with custom roles, login email delivery, per-worker CRUD permissions, and a dedicated Worker Portal.', 'digent-appointments' ),
+		'slug'          => 'worker',
+		'icon'          => 'dashicons-groups',
+		'settings_page' => 'digent-appointments-workers',
 	],
 	[
 		'title'        => esc_html__( 'Client Portal & Self-Service', 'digent-appointments' ),
@@ -136,8 +122,8 @@ $dgap_extensions = [
 		'settings_page' => 'digent-appointments-reports',
 	],
 	[
-		'title'        => esc_html__( 'Zapier & Webhook Integrations', 'digent-appointments' ),
-		'description'  => esc_html__( 'Connect with Zapier, Make, and external webhooks on any booking lifecycle event.', 'digent-appointments' ),
+		'title'        => esc_html__( 'API & Webhooks', 'digent-appointments' ),
+		'description'  => esc_html__( 'Trigger real-time signed outgoing webhooks on booking events and access external REST API endpoints.', 'digent-appointments' ),
 		'slug'         => 'webhooks',
 		'icon'         => 'dashicons-rest-api',
 		'settings_tab' => 'api_webhooks',

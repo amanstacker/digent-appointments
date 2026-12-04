@@ -73,8 +73,18 @@ class DGAP_Frontend_Calendar_Ajax {
 			$params[] = (int) $current_user->ID;
 			$params[] = (string) $current_user->user_email;
 		} elseif ( 'worker' === $scope && $current_user && ! current_user_can( 'manage_options' ) ) {
-			$where[]  = 'w.email = %s';
-			$params[] = (string) $current_user->user_email;
+			$can_view_all = (bool) apply_filters( 'dgap_worker_can_view_all_appointments', false, $current_user );
+			if ( ! $can_view_all ) {
+				$linked_worker_id = absint( apply_filters( 'dgap_current_worker_id', 0, $current_user ) );
+				if ( $linked_worker_id > 0 ) {
+					$where[]  = '(b.worker_id = %d OR w.email = %s)';
+					$params[] = $linked_worker_id;
+					$params[] = (string) $current_user->user_email;
+				} else {
+					$where[]  = 'w.email = %s';
+					$params[] = (string) $current_user->user_email;
+				}
+			}
 		}
 
 		$where_sql = implode( ' AND ', $where );

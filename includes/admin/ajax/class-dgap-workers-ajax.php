@@ -32,6 +32,9 @@ class DGAP_Workers_Ajax {
 
 		if ( 'delete' === $bulk_action ) {
 			$count = DGAP_Worker_Repo::bulk_delete( $ids );
+			foreach ( $ids as $deleted_id ) {
+				do_action( 'dgap_worker_deleted', absint( $deleted_id ) );
+			}
 			wp_send_json_success( [ 'count' => $count, 'action' => 'delete' ] );
 		}
 
@@ -170,6 +173,9 @@ class DGAP_Workers_Ajax {
 			);
 		}
 
+		$worker_id = ! empty( $data['id'] ) ? absint( $data['id'] ) : absint( $result );
+		do_action( 'dgap_worker_saved', $worker_id, $data );
+
 		wp_send_json_success(
 			[
 				'id' => $result,
@@ -184,6 +190,7 @@ class DGAP_Workers_Ajax {
         }
         $id = absint( $_POST['id'] ?? 0 );
 		$worker = DGAP_Worker_Repo::get( $id );
+		$worker = apply_filters( 'dgap_get_worker_response', $worker, $id );
 		wp_send_json_success( $worker );
 	}
 
@@ -194,6 +201,7 @@ class DGAP_Workers_Ajax {
         }
         $id = absint( $_POST['id'] ?? 0 );
 		DGAP_Worker_Repo::delete( $id );
+		do_action( 'dgap_worker_deleted', $id );
 		wp_send_json_success();
 	}
 }

@@ -84,8 +84,10 @@ class DGAP_Workers_Table extends WP_List_Table {
 	}
 
 	public function column_actions( $item ) {
+		$extra_actions = apply_filters( 'dgap_worker_row_actions', '', $item );
+
 		return sprintf(
-			'<div class="dgap-table-actions">
+			'<div class="dgap-table-actions">%5$s
 				<button type="button" data-title="%2$s" data-entity="worker" class="button button-small dgap-edit dgap-action-btn" data-id="%1$d" title="%3$s" aria-label="%3$s">
 					<span class="dashicons dashicons-edit"></span>
 				</button>
@@ -96,7 +98,8 @@ class DGAP_Workers_Table extends WP_List_Table {
 			esc_attr( $item['id'] ),
 			esc_attr__( 'Edit Worker', 'digent-appointments' ),
 			esc_attr__( 'Edit', 'digent-appointments' ),
-			esc_attr__( 'Delete', 'digent-appointments' )
+			esc_attr__( 'Delete', 'digent-appointments' ),
+			$extra_actions
 		);
 	}
 
