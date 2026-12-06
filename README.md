@@ -86,10 +86,10 @@ Yes, the plugin is translation ready.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
+= 1.0.1 =
 Initial release of Digent Appointments.
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.0.1 =
 * Initial release

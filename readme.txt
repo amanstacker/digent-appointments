@@ -5,11 +5,11 @@ Donate link: https://www.paypal.com/paypalme/amanstacker
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept online bookings 24/7 on WordPress. Free appointment scheduling with staff calendars, custom booking forms, buffer times, and email alerts.
+Accept online bookings 24/7 on WordPress. Appointment scheduling with staff calendars, custom booking forms, buffer times, and email alerts.
 
 == Description ==
 
@@ -207,28 +207,27 @@ Digent Appointments uses the following open-source third-party libraries:
 
 == Screenshots ==
 
-1. Frontend Step-by-Step Wizard Booking Form — Step 1: Select Location, Service, and Staff.
-2. Frontend Step-by-Step Wizard Booking Form — Step 2: Interactive Date Picker and Available Time Slots.
-3. Frontend Step-by-Step Wizard Booking Form — Step 3: Customer Details and Live Booking Summary.
-4. Frontend Booking Confirmation Screen with Appointment Details and Add to Calendar Buttons.
-5. Frontend Single-Screen Flat Calendar Booking Layout.
-6. Public Interactive FullCalendar Shortcode View with Location, Service, and Staff Filters.
-7. Digent Appointments Admin Dashboard with Setup Checklist, KPI Cards, and Today's Schedule.
-8. Interactive Admin Bookings Calendar View.
-9. Simple Form Builder with Custom Fields and Live Preview.
-10. Services Management with Durations, Buffers, Prices, and Color Codes.
-11. Vacations and Holiday Blocking for Staff and Company Time Off.
-12. General, Email Notification, Timezone, and Display Settings.
-13. Digent Appointments Premium Extensions Hub inside WordPress.
+1. Admin Dashboard featuring the 5-step setup checklist and live KPI cards (Today's Appointments, Pending Approvals, Monthly Revenue, and Active Customers).
+2. Admin Bookings Calendar with Month, Week, and Day views, status color coding, and CSV export.
+3. Admin Bookings List View with multi-criteria filters, status badges, quick edit/delete actions, and CSV export.
+4. Admin Connections table displaying Location, Worker, Service pairings, weekly availability hours, and break times.
+5. Booking Forms directory listing Flat and Wizard layouts with one-click `[dgap_booking_form]` shortcode copy.
+6. Add Connection slide-over panel for linking Location, Service, and Worker with weekly schedule days and date ranges.
+7. Booking Forms management view with layout types, shortcodes, and active status toggles.
+8. Visual Form Builder with live desktop/mobile preview and collapsible Layout, Custom Fields, Labels, and Appearance panels.
+9. General Settings screen for configuring default booking status, reserved expiry, auto-expire pending rules, and urgent alerts.
+10. Premium Extensions Hub inside WordPress showcasing calendar sync, payment gateways, SMS alerts, and add-on integrations.
+11. Frontend Step-by-Step Wizard Booking Form (Step 2) with interactive calendar date picker, available time slots, and live summary sidebar.
+12. Frontend Booking Confirmation screen showing Booking ID, appointment details, customer information, and Confirmed status badge.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
+= 1.0.1 =
 Initial public release of Digent Appointments — free 24/7 appointment booking and scheduling plugin for WordPress.
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.0.1 =
 * Initial release of Digent Appointments.
 * Added Wizard and Flat frontend booking layouts via `[dgap_booking_form]` shortcode.
 * Added Simple Form Builder with text, email, phone, select, checkbox, radio, and textarea fields.
