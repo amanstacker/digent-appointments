@@ -41,6 +41,9 @@ class DGAP_Loader {
 		require_once DGAP_PLUGIN_DIR_PATH . 'includes/common/common_functions.php';
 		require_once DGAP_PLUGIN_DIR_PATH . 'includes/admin/class-dgap-admin.php';
 		new DGAP_Admin();
+
+		require_once DGAP_PLUGIN_DIR_PATH . 'includes/admin/feedback/class-dgap-deactivation-feedback.php';
+		DGAP_Deactivation_Feedback::init();
 		
 		/* ===============================
 		* Settings (Admin)

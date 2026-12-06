@@ -583,7 +583,7 @@ class DGAP_EA_Migrator {
 							$existing_json[ $day ] = $availability[ $day ];
 						}
 					}
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 					$wpdb->update(
 						$dst,
 						[ 'availability' => wp_json_encode( $existing_json ) ],
