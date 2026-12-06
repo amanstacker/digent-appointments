@@ -64,6 +64,7 @@ Create unlimited locations, services, staff members, booking forms, and appointm
 * **Vacations & Holiday Blocking**: Block personal staff time off, lunch breaks, or company-wide holidays in seconds so clients only see genuinely available slots.
 * **Customer Directory & History**: Keep a searchable client list and inspect each customer's complete past and upcoming appointment history from one place.
 * **Admin Calendar & Bulk List View**: View and manage bookings in a visual admin calendar or filterable table with quick status updates and bulk actions.
+* **One-Click Easy Appointments Migration (Free)**: Switching from Easy Appointments? Import your Locations, Services, Staff/Workers, Connections, Customers, Appointments, and matching Settings directly from **Settings → Tools → Migration** in one click—100% free and non-destructive.
 * **Dashboard & Guided Setup Checklist**: View today's appointments, on-duty staff, and a 4-step setup checklist the moment you open Digent Appointments.
 * **Email Alerts, Timezone & 12h/24h Controls**: Automatic email notifications for admins, staff, and clients, with full timezone, date format, and 12-hour or 24-hour clock support.
 * **Translation & RTL Ready**: Cleanly localized strings (`digent-appointments` text domain) and Right-to-Left (RTL) layout compatibility.

@@ -15,6 +15,7 @@ class DGAP_Settings_Sections {
 		add_action( 'admin_init', [ $this, 'register_help_sections' ] );
 		add_action( 'admin_post_dgap_export_settings', [ $this, 'handle_export_settings' ] );
 		add_action( 'admin_post_dgap_import_settings', [ $this, 'handle_import_settings' ] );
+		add_action( 'admin_post_dgap_migrate_easy_appointments', [ $this, 'handle_migrate_easy_appointments' ] );
 		add_action( 'admin_post_dgap_reset_settings', [ $this, 'handle_reset_settings' ] );
 		add_action( 'admin_post_dgap_factory_reset', [ $this, 'handle_factory_reset' ] );
 		add_action( 'admin_post_dgap_flush_cache', [ $this, 'handle_flush_cache' ] );
@@ -30,7 +31,7 @@ class DGAP_Settings_Sections {
 		if ( 'support' === $tab ) {
 			return false;
 		}
-		if ( 'tools' === $tab && in_array( $section, [ 'import_export', 'reset' ], true ) ) {
+		if ( 'tools' === $tab && in_array( $section, [ 'import_export', 'migration', 'reset' ], true ) ) {
 			return false;
 		}
 		return $show;
@@ -631,6 +632,14 @@ class DGAP_Settings_Sections {
 			'dgap_tools_import_export'
 		);
 
+		// 2. Migration
+		add_settings_section(
+			'dgap_tools_migration',
+			'',
+			[ $this, 'render_migration_section' ],
+			'dgap_tools_migration'
+		);
+
 		// 2. Database & Data
 		add_settings_section(
 			'dgap_tools_maintenance',
@@ -701,6 +710,141 @@ class DGAP_Settings_Sections {
 			</div>
 		</div>
 		<?php
+	}
+
+	public function render_migration_section() {
+		require_once DGAP_PLUGIN_DIR_PATH . 'includes/helpers/class-dgap-ea-migrator.php';
+		$is_ea_active = DGAP_EA_Migrator::is_ea_active();
+		$detect       = DGAP_EA_Migrator::detect();
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice flag.
+		$migrated_flag = isset( $_GET['dgap_migrated'] ) ? sanitize_key( wp_unslash( $_GET['dgap_migrated'] ) ) : '';
+		$result        = $migrated_flag ? get_transient( 'dgap_ea_migration_result_' . get_current_user_id() ) : false;
+		if ( $result ) {
+			delete_transient( 'dgap_ea_migration_result_' . get_current_user_id() );
+		}
+		?>
+		<div class="dgap-tools-stack">
+			<?php if ( is_array( $result ) && ! empty( $result['success'] ) && ! empty( $result['stats'] ) ) :
+				$s = $result['stats'];
+			?>
+				<div class="notice notice-success inline" style="margin: 0;">
+					<p>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: locations, 2: services, 3: workers, 4: connections, 5: customers, 6: bookings, 7: settings, 8: skipped */
+								__( 'Easy Appointments migration complete! Imported: %1$d locations, %2$d services, %3$d workers, %4$d connections, %5$d customers, %6$d bookings, and %7$d matching settings (%8$d skipped as already migrated).', 'digent-appointments' ),
+								(int) $s['locations'],
+								(int) $s['services'],
+								(int) $s['workers'],
+								(int) $s['connections'],
+								(int) $s['customers'],
+								(int) $s['bookings'],
+								(int) $s['settings'],
+								(int) $s['skipped']
+							)
+						);
+						?>
+					</p>
+				</div>
+			<?php elseif ( is_array( $result ) && empty( $result['success'] ) ) : ?>
+				<div class="notice notice-error inline" style="margin: 0;">
+					<p><?php echo esc_html( $result['message'] ?? __( 'Migration failed.', 'digent-appointments' ) ); ?></p>
+				</div>
+			<?php endif; ?>
+
+			<div class="dgap-tool-card" style="display: block;">
+				<div class="dgap-tool-card-info" style="margin-bottom: 16px;">
+					<h4><?php esc_html_e( 'Migrate from Easy Appointments', 'digent-appointments' ); ?></h4>
+					<p><?php esc_html_e( 'Automatically import your Locations, Services, Workers (Staff), Connections, Customers, Appointments, and matching plugin settings from Easy Appointments into Digent Appointments — 100% free, without touching your original Easy Appointments data.', 'digent-appointments' ); ?></p>
+				</div>
+
+				<?php if ( ! $is_ea_active ) : ?>
+					<div class="notice notice-warning inline" style="margin: 0;">
+						<p><?php esc_html_e( 'Easy Appointments plugin is not currently active. Please activate Easy Appointments first to run migration.', 'digent-appointments' ); ?></p>
+					</div>
+				<?php elseif ( ! $detect['detected'] ) : ?>
+					<div class="notice notice-info inline" style="margin: 0;">
+						<p><?php esc_html_e( 'No Easy Appointments database tables were detected on this WordPress site.', 'digent-appointments' ); ?></p>
+					</div>
+				<?php else : ?>
+					<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+						<div><strong><?php echo esc_html( (int) $detect['counts']['locations'] ); ?></strong> <span class="description"><?php esc_html_e( 'Locations', 'digent-appointments' ); ?></span></div>
+						<div><strong><?php echo esc_html( (int) $detect['counts']['services'] ); ?></strong> <span class="description"><?php esc_html_e( 'Services', 'digent-appointments' ); ?></span></div>
+						<div><strong><?php echo esc_html( (int) $detect['counts']['workers'] ); ?></strong> <span class="description"><?php esc_html_e( 'Workers', 'digent-appointments' ); ?></span></div>
+						<div><strong><?php echo esc_html( (int) $detect['counts']['connections'] ); ?></strong> <span class="description"><?php esc_html_e( 'Connections', 'digent-appointments' ); ?></span></div>
+						<div><strong><?php echo esc_html( (int) $detect['counts']['bookings'] ); ?></strong> <span class="description"><?php esc_html_e( 'Appointments', 'digent-appointments' ); ?></span></div>
+						<div><strong><?php echo esc_html( (int) $detect['counts']['options'] ); ?></strong> <span class="description"><?php esc_html_e( 'Settings Keys', 'digent-appointments' ); ?></span></div>
+					</div>
+
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="dgap_migrate_easy_appointments" />
+						<?php wp_nonce_field( 'dgap_migrate_easy_appointments', '_dgap_nonce' ); ?>
+
+						<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 18px;">
+							<label><input type="checkbox" name="migrate_items[]" value="locations" checked /> <?php esc_html_e( 'Locations', 'digent-appointments' ); ?></label>
+							<label><input type="checkbox" name="migrate_items[]" value="services" checked /> <?php esc_html_e( 'Services', 'digent-appointments' ); ?></label>
+							<label><input type="checkbox" name="migrate_items[]" value="workers" checked /> <?php esc_html_e( 'Workers', 'digent-appointments' ); ?></label>
+							<label><input type="checkbox" name="migrate_items[]" value="connections" checked /> <?php esc_html_e( 'Connections', 'digent-appointments' ); ?></label>
+							<label><input type="checkbox" name="migrate_items[]" value="bookings" checked /> <?php esc_html_e( 'Appointments & Customers', 'digent-appointments' ); ?></label>
+							<label><input type="checkbox" name="migrate_items[]" value="settings" checked /> <?php esc_html_e( 'Matching Settings', 'digent-appointments' ); ?></label>
+						</div>
+
+						<button type="submit" class="button button-primary dgap-tool-btn">
+							<span class="dashicons dashicons-migrate"></span>
+							<span><?php esc_html_e( 'Start Easy Appointments Migration', 'digent-appointments' ); ?></span>
+						</button>
+					</form>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	public function handle_migrate_easy_appointments() {
+		check_admin_referer( 'dgap_migrate_easy_appointments', '_dgap_nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'digent-appointments' ), 403 );
+		}
+
+		require_once DGAP_PLUGIN_DIR_PATH . 'includes/helpers/class-dgap-ea-migrator.php';
+
+		if ( ! DGAP_EA_Migrator::is_ea_active() ) {
+			set_transient(
+				'dgap_ea_migration_result_' . get_current_user_id(),
+				[
+					'success' => false,
+					'message' => __( 'Easy Appointments plugin must be active to run migration. Please activate Easy Appointments first.', 'digent-appointments' ),
+				],
+				120
+			);
+			wp_safe_redirect(
+				admin_url( 'admin.php?page=digent-appointments-settings&tab=tools&section=migration&dgap_migrated=1' )
+			);
+			exit;
+		}
+
+		$raw_items = isset( $_POST['migrate_items'] ) && is_array( $_POST['migrate_items'] )
+			? array_map( 'sanitize_key', wp_unslash( $_POST['migrate_items'] ) )
+			: [];
+
+		$args = [
+			'locations'   => in_array( 'locations', $raw_items, true ),
+			'services'    => in_array( 'services', $raw_items, true ),
+			'workers'     => in_array( 'workers', $raw_items, true ),
+			'connections' => in_array( 'connections', $raw_items, true ),
+			'bookings'    => in_array( 'bookings', $raw_items, true ),
+			'settings'    => in_array( 'settings', $raw_items, true ),
+		];
+
+		$result = DGAP_EA_Migrator::migrate( $args );
+		set_transient( 'dgap_ea_migration_result_' . get_current_user_id(), $result, 120 );
+
+		wp_safe_redirect(
+			admin_url( 'admin.php?page=digent-appointments-settings&tab=tools&section=migration&dgap_migrated=1' )
+		);
+		exit;
 	}
 
 	public function render_maintenance_section() {

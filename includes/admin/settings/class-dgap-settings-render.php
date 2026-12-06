@@ -39,6 +39,7 @@ class DGAP_Settings_Render {
 					'import_export' => esc_html__( 'Import / Export', 'digent-appointments' ),
 					'maintenance'   => esc_html__( 'Data Cleanup', 'digent-appointments' ),
 					'reset'         => esc_html__( 'Reset', 'digent-appointments' ),
+					'migration'     => esc_html__( 'Migration', 'digent-appointments' ),
 				],
 			],
 			'support' => [
