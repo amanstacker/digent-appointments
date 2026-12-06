@@ -213,6 +213,25 @@ class DGAP_EA_Migrator {
 				continue;
 			}
 
+			$loc_name    = sanitize_text_field( (string) ( $row['name'] ?? '' ) );
+			$loc_address = sanitize_textarea_field( (string) ( $row['address'] ?? '' ) );
+
+			// Natural-key fallback: avoid duplicating an already-present location.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$existing_loc = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT id FROM %i WHERE name = %s AND address = %s LIMIT 1',
+					$dst,
+					$loc_name,
+					$loc_address
+				)
+			);
+			if ( $existing_loc > 0 ) {
+				$map['locations'][ $ea_id ] = $existing_loc;
+				++$stats['skipped'];
+				continue;
+			}
+
 			$lat = '';
 			$lng = '';
 			if ( ! empty( $row['cord'] ) && false !== strpos( (string) $row['cord'], ',' ) ) {
@@ -266,7 +285,24 @@ class DGAP_EA_Migrator {
 				continue;
 			}
 
-			$duration  = max( 1, absint( $row['duration'] ?? 30 ) );
+			$srv_name = sanitize_text_field( (string) ( $row['name'] ?? '' ) );
+			$duration = max( 1, absint( $row['duration'] ?? 30 ) );
+
+			// Natural-key fallback: avoid duplicating an already-present service.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$existing_srv = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT id FROM %i WHERE name = %s AND duration = %d LIMIT 1',
+					$dst,
+					$srv_name,
+					$duration
+				)
+			);
+			if ( $existing_srv > 0 ) {
+				$map['services'][ $ea_id ] = $existing_srv;
+				++$stats['skipped'];
+				continue;
+			}
 			$slot_step = absint( $row['slot_step'] ?? 0 );
 			if ( $slot_step <= 0 ) {
 				$slot_step = $duration;
@@ -322,6 +358,23 @@ class DGAP_EA_Migrator {
 			}
 
 			if ( isset( $map['workers'][ $ea_id ] ) && self::dgap_row_exists( $dst, $map['workers'][ $ea_id ] ) ) {
+				++$stats['skipped'];
+				continue;
+			}
+
+			$wrk_name  = sanitize_text_field( (string) ( $row['name'] ?? '' ) );
+			$wrk_email = sanitize_email( (string) ( $row['email'] ?? '' ) );
+
+			// Natural-key fallback: avoid duplicating an already-present worker by email or full name.
+			if ( '' !== $wrk_email ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$existing_wrk = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE email = %s LIMIT 1', $dst, $wrk_email ) );
+			} else {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$existing_wrk = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE full_name = %s LIMIT 1', $dst, $wrk_name ) );
+			}
+			if ( $existing_wrk > 0 ) {
+				$map['workers'][ $ea_id ] = $existing_wrk;
 				++$stats['skipped'];
 				continue;
 			}
@@ -488,6 +541,64 @@ class DGAP_EA_Migrator {
 			}
 
 			$is_infinite = empty( $g['date_end'] ) ? 1 : 0;
+
+			// Natural-key fallback: if a connection for this tuple + start date + status already exists, merge new days/shifts instead of duplicating.
+			if ( $is_infinite ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$existing_conn = $wpdb->get_row(
+					$wpdb->prepare(
+						'SELECT id, availability FROM %i WHERE location_id = %d AND service_id = %d AND worker_id = %d AND date_start = %s AND is_infinite = 1 AND status = %d LIMIT 1',
+						$dst,
+						$g['location_id'],
+						$g['service_id'],
+						$g['worker_id'],
+						$g['date_start'],
+						$g['status']
+					),
+					ARRAY_A
+				);
+			} else {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$existing_conn = $wpdb->get_row(
+					$wpdb->prepare(
+						'SELECT id, availability FROM %i WHERE location_id = %d AND service_id = %d AND worker_id = %d AND date_start = %s AND date_end = %s AND status = %d LIMIT 1',
+						$dst,
+						$g['location_id'],
+						$g['service_id'],
+						$g['worker_id'],
+						$g['date_start'],
+						$g['date_end'],
+						$g['status']
+					),
+					ARRAY_A
+				);
+			}
+
+			if ( ! empty( $existing_conn['id'] ) ) {
+				$existing_id   = (int) $existing_conn['id'];
+				$existing_json = json_decode( (string) ( $existing_conn['availability'] ?? '' ), true );
+				if ( is_array( $existing_json ) ) {
+					foreach ( $all_days as $day ) {
+						if ( isset( $availability[ $day ]['status'] ) && 'open' === $availability[ $day ]['status'] ) {
+							$existing_json[ $day ] = $availability[ $day ];
+						}
+					}
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+					$wpdb->update(
+						$dst,
+						[ 'availability' => wp_json_encode( $existing_json ) ],
+						[ 'id' => $existing_id ],
+						[ '%s' ],
+						[ '%d' ]
+					);
+				}
+				foreach ( $g['ea_ids'] as $ea_cid ) {
+					$map['connections'][ $ea_cid ] = $existing_id;
+				}
+				++$stats['skipped'];
+				continue;
+			}
+
 			$insert_data = [
 				'location_id'     => $g['location_id'],
 				'service_id'      => $g['service_id'],
@@ -670,8 +781,30 @@ class DGAP_EA_Migrator {
 				$email = 'ea-customer-' . $ea_id . '@migrated.local';
 			}
 
-			$user_id     = absint( $row['user'] ?? 0 );
-			$customer_id = self::resolve_customer( $email, $name, $phone, $user_id, $stats );
+			$user_id      = absint( $row['user'] ?? 0 );
+			$customer_id  = self::resolve_customer( $email, $name, $phone, $user_id, $stats );
+			$booking_date = sanitize_text_field( (string) ( $row['date'] ?? current_time( 'Y-m-d' ) ) );
+			$start_time   = sanitize_text_field( (string) ( $row['start'] ?? '09:00:00' ) );
+
+			// Natural-key fallback: avoid duplicating an already-present booking.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$existing_booking = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT id FROM %i WHERE location_id = %d AND service_id = %d AND worker_id = %d AND booking_date = %s AND start_time = %s AND customer_id = %d LIMIT 1',
+					$dst,
+					$loc_id,
+					$srv_id,
+					$wrk_id,
+					$booking_date,
+					$start_time,
+					$customer_id
+				)
+			);
+			if ( $existing_booking > 0 ) {
+				$map['bookings'][ $ea_id ] = $existing_booking;
+				++$stats['skipped'];
+				continue;
+			}
 
 			$serialized_cf = array_merge(
 				[
