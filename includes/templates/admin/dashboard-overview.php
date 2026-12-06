@@ -397,16 +397,6 @@ $total_bookings_count = (int) DGAP_Booking_Repo::count_all();
 					<?php endif; ?>
 				</div>
 			</div>
-			<?php
-			$dgap_published_forms_card_html = ob_get_clean();
-			if ( 0 === $total_bookings_count ) {
-				echo $dgap_published_forms_card_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside card template.
-				echo $dgap_upcoming_card_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside card template.
-			} else {
-				echo $dgap_upcoming_card_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside card template.
-				echo $dgap_published_forms_card_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside card template.
-			}
-			?>
 
 		</div>
 
