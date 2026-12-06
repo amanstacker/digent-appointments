@@ -33,3 +33,12 @@
 #adminmenu .wp-submenu li.dgap-menu-heading-item .dgap-menu-heading {
 	display: inline-block;
 }
+
+#adminmenu #toplevel_page_digent-appointments .wp-menu-image img {
+	display: block;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	margin: 7px auto 0;
+	opacity: 1;
+}

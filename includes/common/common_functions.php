@@ -572,6 +572,29 @@ function dgap_render_upgrade_button( $variant = 'secondary' ) {
 }
 
 /**
+ * Render the Digent Appointments brand logo mark for admin page headers.
+ *
+ * @param int $size Icon box size in pixels.
+ */
+function dgap_render_brand_logo( $size = 60 ) {
+	$size = absint( $size ) ?: 60;
+	?>
+	<span class="dgap-header-brand-logo" aria-hidden="true" style="width:<?php echo esc_attr( $size ); ?>px;height:<?php echo esc_attr( $size ); ?>px;">
+		<svg width="<?php echo esc_attr( $size ); ?>" height="<?php echo esc_attr( $size ); ?>" viewBox="0 0 256 256" fill="none">
+			<rect x="14" y="32" width="228" height="214" rx="24" fill="#ffffff" stroke="#2563eb" stroke-width="14"/>
+			<path d="M14 56C14 42.7452 24.7452 32 38 32H218C231.255 32 242 42.7452 242 56V88H14V56Z" fill="#2563eb"/>
+			<rect x="64" y="8" width="24" height="44" rx="8" fill="#2563eb"/>
+			<rect x="168" y="8" width="24" height="44" rx="8" fill="#2563eb"/>
+			<g transform="translate(51.8, 86.7) scale(0.60)">
+				<path d="M52 50C52 46.7 54.7 44 58 44H126C174.6 44 210 78.5 210 128C210 177.5 174.6 212 126 212H48C44.5 212 42.8 207.8 45.2 205.3L82 167V190H125C157.5 190 181 164.5 181 128C181 91.5 157.5 66 125 66H82V132L52 162V50Z" fill="#2563eb"/>
+				<path d="M98 134L118 154L164 106" stroke="#2563eb" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+			</g>
+		</svg>
+	</span>
+	<?php
+}
+
+/**
  * Resolve currency symbol automatically from the configured currency code.
  *
  * @param string|null $currency_code Optional currency code; defaults to saved setting.

@@ -7,12 +7,12 @@ class DGAP_Menu {
 	public function register() {
 		add_menu_page(
 			esc_html__( 'Digent Appointments', 'digent-appointments' ),
-			esc_html__( 'D Appointments', 'digent-appointments' ),
+			esc_html__( 'Appointments', 'digent-appointments' ),
 			'manage_options',
 			'digent-appointments',
 			[ $this, 'dashboard' ],
-			'dashicons-calendar-alt',
-			26
+			DGAP_PLUGIN_DIR_URL . 'assets/admin/img/menu-icon.svg',
+			3
 		);
 
 		$this->submenus();

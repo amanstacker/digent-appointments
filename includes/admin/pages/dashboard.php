@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="dgap-top-strip">
 	<div class="dgap-strip-inner">
 		<div class="dgap-strip-left">
-			<h1><?php esc_html_e( 'Dashboard', 'digent-appointments' ); ?></h1>
+			<h1><?php dgap_render_brand_logo(); ?><?php esc_html_e( 'Dashboard', 'digent-appointments' ); ?></h1>
 			<span><?php esc_html_e( 'Complete your setup flow and get your business ready for online appointments', 'digent-appointments' ); ?></span>
 		</div>
 

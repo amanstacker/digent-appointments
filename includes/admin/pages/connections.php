@@ -34,7 +34,7 @@ if ( $total_connections > 0 || $is_expanded ) {
 <div class="dgap-top-strip">
 	<div class="dgap-strip-inner">
 		<div class="dgap-strip-left">
-			<h1><?php esc_html_e( 'Connections', 'digent-appointments' ); ?></h1>
+			<h1><?php dgap_render_brand_logo(); ?><?php esc_html_e( 'Connections', 'digent-appointments' ); ?></h1>
 			<span><?php esc_html_e( 'Manage all connections per location', 'digent-appointments' ); ?></span>
 		</div>
 

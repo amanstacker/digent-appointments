@@ -15,12 +15,33 @@
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 
+.dgap-header-left:has(.dgap-header-brand-logo) {
+	position: relative;
+	padding-left: 74px;
+}
+
 .dgap-header-left h1 {
 	margin: 0;
 	font-size: 24px;
 	font-weight: 700;
 	color: var(--dgap-slate-900, #0f172a);
 	line-height: 1.2;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.dgap-header-left .dgap-header-brand-logo {
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 60px;
+	height: 60px;
+	background: transparent;
 }
 
 .dgap-header-left .description {

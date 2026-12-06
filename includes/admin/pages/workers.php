@@ -18,7 +18,7 @@ $is_expanded         = $has_filters || $is_filter_submitted;
 <div class="dgap-top-strip">
 	<div class="dgap-strip-inner">
 		<div class="dgap-strip-left">
-			<h1><?php esc_html_e( 'Workers', 'digent-appointments' ); ?></h1>
+			<h1><?php dgap_render_brand_logo(); ?><?php esc_html_e( 'Workers', 'digent-appointments' ); ?></h1>
 			<span><?php esc_html_e( 'Manage your team members and availability', 'digent-appointments' ); ?></span>
 		</div>
 

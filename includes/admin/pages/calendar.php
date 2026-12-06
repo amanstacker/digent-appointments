@@ -17,7 +17,7 @@ $fc_workers     = DGAP_Worker_Repo::get_all();
 <div class="dgap-top-strip">
 	<div class="dgap-strip-inner">
 		<div class="dgap-strip-left">
-			<h1><?php esc_html_e( 'Bookings Calendar', 'digent-appointments' ); ?></h1>
+			<h1><?php dgap_render_brand_logo(); ?><?php esc_html_e( 'Bookings Calendar', 'digent-appointments' ); ?></h1>
 			<span><?php esc_html_e( 'View and manage all customer appointments in calendar view', 'digent-appointments' ); ?></span>
 		</div>
 

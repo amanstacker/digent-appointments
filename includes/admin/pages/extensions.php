@@ -143,6 +143,7 @@ $dgap_extensions = apply_filters( 'dgap_extensions_list', $dgap_extensions );
 	<div class="dgap-strip-inner">
 		<div class="dgap-strip-left">
 			<h1>
+				<?php dgap_render_brand_logo(); ?>
 				<?php esc_html_e( 'Premium Extensions', 'digent-appointments' ); ?>
 				<?php if ( $is_pro_active ) : ?>
 					<span class="dgapp-pro-badge"><?php esc_html_e( 'PREMIUM ACTIVE', 'digent-appointments' ); ?></span>

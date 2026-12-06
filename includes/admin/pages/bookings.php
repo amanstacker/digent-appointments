@@ -27,7 +27,7 @@ $filter_worker     = $wpdb->get_results( "SELECT id, full_name FROM {$wpdb->pref
 <div class="dgap-top-strip">
 	<div class="dgap-strip-inner">
 		<div class="dgap-strip-left">
-			<h1><?php esc_html_e( 'Bookings', 'digent-appointments' ); ?></h1>
+			<h1><?php dgap_render_brand_logo(); ?><?php esc_html_e( 'Bookings', 'digent-appointments' ); ?></h1>
 			<span><?php esc_html_e( 'Manage, filter, and update all customer bookings', 'digent-appointments' ); ?></span>
 		</div>
 

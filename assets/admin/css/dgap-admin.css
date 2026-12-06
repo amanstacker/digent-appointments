@@ -663,6 +663,11 @@
 	flex-wrap: wrap;
 }
 
+.dgap-strip-left:has(.dgap-header-brand-logo) {
+	position: relative;
+	padding-left: 74px;
+}
+
 .dgap-strip-left h1 {
 	margin: 0;
 	font-size: 22px;
@@ -672,6 +677,22 @@
 	align-items: center;
 	gap: 10px;
 	color: var(--dgap-slate-900);
+}
+
+.dgap-header-brand-logo {
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 60px;
+	height: 60px;
+	padding: 0;
+	border-radius: 0;
+	background: transparent;
+	flex-shrink: 0;
 }
 
 .dgap-strip-left span {
@@ -1060,8 +1081,8 @@
 }
 
 .dgap-extension-icon {
-	width: 44px;
-	height: 44px;
+	width: 60px;
+	height: 60px;
 	border-radius: 3px;
 	background: #dcfce7;
 	display: flex;
@@ -1196,8 +1217,8 @@
 
 /* Bundle icon */
 .dgap-bundle-card .dgap-extension-icon {
-	width: 52px;
-	height: 52px;
+	width: 60px;
+	height: 60px;
 	border-radius: 3px;
 	background: rgba(255, 255, 255, 0.15);
 	color: #fbbf24;
@@ -1986,8 +2007,8 @@
 }
 
 .dgap-onboarding-badge-icon {
-	width: 44px;
-	height: 44px;
+	width: 40px;
+	height: 40px;
 	border-radius: 3px;
 	background: var(--dgap-primary-subtle, #eff6ff);
 	color: var(--dgap-primary, #2563eb);
@@ -1998,10 +2019,10 @@
 }
 
 .dgap-onboarding-badge-icon .dashicons {
-	font-size: 22px;
-	width: 22px;
-	height: 22px;
-	line-height: 22px;
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+	line-height: 20px;
 }
 
 .dgap-onboarding-badge-icon.is-complete {
@@ -2568,8 +2589,8 @@
 }
 
 .dgap-kpi-icon {
-	width: 44px;
-	height: 44px;
+	width: 60px;
+	height: 60px;
 	border-radius: 3px;
 	display: flex;
 	align-items: center;

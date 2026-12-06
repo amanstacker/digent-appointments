@@ -203,16 +203,19 @@ Digent Appointments uses the following open-source third-party libraries:
 
 == Screenshots ==
 
-1. Frontend Step-by-Step Wizard Booking Form with brand color styling.
-2. Frontend Single-Screen Flat Calendar Booking Layout.
-3. Digent Appointments Admin Dashboard with today's bookings and 4-step Setup Checklist.
-4. Interactive Admin Calendar and Bulk Appointments List View.
-5. Simple Form Builder with custom field types and live preview.
-6. Services, Locations, and Staff schedule management.
-7. Vacations and Holiday Blocking popup for staff and company time off.
-8. Public FullCalendar shortcode view with location, service, and staff filters.
-9. Email notification, timezone, and 12h/24h format settings.
-10. Digent Appointments Premium Add-Ons Hub inside WordPress.
+1. Frontend Step-by-Step Wizard Booking Form — Step 1: Select Location, Service, and Staff.
+2. Frontend Step-by-Step Wizard Booking Form — Step 2: Interactive Date Picker and Available Time Slots.
+3. Frontend Step-by-Step Wizard Booking Form — Step 3: Customer Details and Live Booking Summary.
+4. Frontend Booking Confirmation Screen with Appointment Details and Add to Calendar Buttons.
+5. Frontend Single-Screen Flat Calendar Booking Layout.
+6. Public Interactive FullCalendar Shortcode View with Location, Service, and Staff Filters.
+7. Digent Appointments Admin Dashboard with Setup Checklist, KPI Cards, and Today's Schedule.
+8. Interactive Admin Bookings Calendar View.
+9. Simple Form Builder with Custom Fields and Live Preview.
+10. Services Management with Durations, Buffers, Prices, and Color Codes.
+11. Vacations and Holiday Blocking for Staff and Company Time Off.
+12. General, Email Notification, Timezone, and Display Settings.
+13. Digent Appointments Premium Extensions Hub inside WordPress.
 
 == Upgrade Notice ==
 

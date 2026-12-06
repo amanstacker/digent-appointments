@@ -70,7 +70,7 @@ class DGAP_Settings_Render {
 			<!-- Header -->
 			<div class="dgap-header-strip">
 				<div class="dgap-header-left">
-					<h1><?php esc_html_e( 'Digent Appointments', 'digent-appointments' ); ?></h1>
+					<h1><?php dgap_render_brand_logo(); ?><?php esc_html_e( 'Digent Appointments', 'digent-appointments' ); ?></h1>
 					<p class="description"><?php esc_html_e( 'Manage appointment booking behavior and rules.', 'digent-appointments' ); ?></p>
 				</div>
 				<div class="dgap-header-right">
