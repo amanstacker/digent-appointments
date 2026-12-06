@@ -472,7 +472,10 @@ class DGAP_EA_Migrator {
 				$count_w   = count( $windows );
 				for ( $i = 0; $i < $count_w - 1; $i++ ) {
 					if ( $windows[ $i ][1] < $windows[ $i + 1 ][0] ) {
-						$breaks[] = [ $windows[ $i ][1], $windows[ $i + 1 ][0] ];
+						$breaks[] = [
+							'start' => $windows[ $i ][1],
+							'end'   => $windows[ $i + 1 ][0],
+						];
 					}
 				}
 
