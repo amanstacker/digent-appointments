@@ -189,6 +189,10 @@ The core **Digent Appointments** plugin stores all bookings, services, staff sch
 
 == Credits ==
 
+**Workflow Inspiration**
+Special thanks to [Easy Appointments](https://wordpress.org/plugins/easy-appointments/) by Nikola Loncar. While **Digent Appointments** is not a fork and is built from the ground up with its own independent codebase, UI, and modern architecture, its core Locations → Services → Workers → Connections scheduling structure was thoughtfully inspired by Easy Appointments.
+
+**Open-Source Libraries**
 Digent Appointments uses the following open-source third-party libraries:
 
 1. **FullCalendar** — Interactive JavaScript event & appointment calendar
