@@ -1487,8 +1487,6 @@ class DGAP_Settings_Sections {
 			wp_send_json_error( esc_html__( 'Please enter a valid email address.', 'digent-appointments' ) );
 		}
 
-		$current_user = wp_get_current_user();
-
 		$subject = sprintf(
 			/* translators: %s: Ticket subject */
 			esc_html__( 'Digent Appointments Support Ticket - %s', 'digent-appointments' ),
@@ -1500,22 +1498,9 @@ class DGAP_Settings_Sections {
 			'Reply-To: ' . $email,
 		];
 
-		$body = sprintf(
-			'<strong>Website Name:</strong> %1$s<br>
-			<strong>Website URL:</strong> %2$s<br><br>
-			<strong>User Name:</strong> %3$s<br>
-			<strong>User Email:</strong> %4$s<br><br>
-			<strong>Contact Email:</strong> %5$s<br><br>
-			<strong>Ticket Subject:</strong> %6$s<br><br>
-			<strong>Description:</strong><br>%7$s',
-			esc_html( get_bloginfo( 'name' ) ),
-			esc_url( home_url() ),
-			esc_html( $current_user->display_name ),
-			esc_html( $current_user->user_email ),
-			esc_html( $email ),
-			esc_html( $ticket_subject ),
-			nl2br( esc_html( $description ) )
-		);
+		$body = nl2br( esc_html( $description ) )
+			. '<br><br>—<br>'
+			. esc_html__( 'Sent from Plugin Support Form.', 'digent-appointments' );
 
 		$mail_sent = wp_mail(
 			'support@digentappointments.com',

@@ -242,14 +242,6 @@ class DGAP_Deactivation_Feedback {
 		if ( '' !== $details ) {
 			$message .= 'Details: ' . $details . "\n";
 		}
-		$message .= "\n--- Diagnostic Context ---\n";
-		$message .= 'Site URL: ' . home_url() . "\n";
-		$message .= 'Plugin Version: ' . DGAP_VERSION . "\n";
-		$message .= 'WordPress Version: ' . get_bloginfo( 'version' ) . "\n";
-		$message .= 'PHP Version: ' . PHP_VERSION . "\n";
-		if ( ! empty( $from ) ) {
-			$message .= 'Submitted By: ' . $from . "\n";
-		}
 
 		wp_mail( 'support@digentappointments.com', '[Digent Appointments Feedback] ' . $subject, $message, $headers );
 
