@@ -172,11 +172,13 @@ function dgap_render_empty_state( $args = [] ) {
 function dgap_get_onboarding_status() {
 	global $wpdb;
 
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live onboarding step counts.
 	$loc_count      = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}dgap_locations" );
 	$service_count  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}dgap_services" );
 	$worker_count    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}dgap_workers" );
 	$schedule_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}dgap_connections" );
 	$form_count     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}dgap_forms" );
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 	$steps = [
 		'locations' => [
@@ -255,6 +257,7 @@ function dgap_get_onboarding_status() {
 
 	$first_form_id = 0;
 	if ( $form_count > 0 ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$first_form_id = (int) $wpdb->get_var( "SELECT id FROM {$wpdb->prefix}dgap_forms ORDER BY id ASC LIMIT 1" );
 	}
 

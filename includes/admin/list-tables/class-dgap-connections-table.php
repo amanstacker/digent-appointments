@@ -214,7 +214,7 @@ class DGAP_Connections_Table extends WP_List_Table {
 	}
 
 	public function get_active_filters() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only WP_List_Table GET filter parameters.
 		return [
 			'status'      => isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '',
 			'location_id' => isset( $_GET['location_id'] ) ? absint( $_GET['location_id'] ) : 0,
@@ -222,6 +222,7 @@ class DGAP_Connections_Table extends WP_List_Table {
 			'worker_id'    => isset( $_GET['worker_id'] ) ? absint( $_GET['worker_id'] ) : 0,
 			's'           => isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '',
 		];
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
 	public function prepare_items() {

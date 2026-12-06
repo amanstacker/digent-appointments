@@ -351,18 +351,31 @@ class DGAP_Slot_Generator {
 	public static function is_slot_available( $connection_id, $date, $start_time, $end_time, $lock = false ) {
 		
 		global $wpdb;
-		$lock_sql = $lock ? ' FOR UPDATE' : '';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared --Reason Dynamic data is getting fetched here.
-		$conn = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT c.capacity, c.worker_id, c.service_id, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after, COALESCE(s.daily_limit, 0) AS daily_limit, COALESCE(s.advanced_booking, 0) AS advanced_booking
-				FROM {$wpdb->prefix}dgap_connections c
-				LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = c.service_id
-				WHERE c.id = %d{$lock_sql}",
-				$connection_id
-			),
-			ARRAY_A
-		);
+		if ( $lock ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$conn = $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT c.capacity, c.worker_id, c.service_id, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after, COALESCE(s.daily_limit, 0) AS daily_limit, COALESCE(s.advanced_booking, 0) AS advanced_booking
+					FROM {$wpdb->prefix}dgap_connections c
+					LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = c.service_id
+					WHERE c.id = %d FOR UPDATE",
+					$connection_id
+				),
+				ARRAY_A
+			);
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$conn = $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT c.capacity, c.worker_id, c.service_id, COALESCE(s.buffer_before, 0) AS buffer_before, COALESCE(s.buffer_after, 0) AS buffer_after, COALESCE(s.daily_limit, 0) AS daily_limit, COALESCE(s.advanced_booking, 0) AS advanced_booking
+					FROM {$wpdb->prefix}dgap_connections c
+					LEFT JOIN {$wpdb->prefix}dgap_services s ON s.id = c.service_id
+					WHERE c.id = %d",
+					$connection_id
+				),
+				ARRAY_A
+			);
+		}
 		$capacity = max( 1, (int) ( $conn['capacity'] ?? 1 ) );
 
 		if ( $conn && self::is_on_vacation( $conn['worker_id'] ?? 0, $conn['service_id'] ?? 0, $date, $start_time, $end_time ) ) {

@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/admin/list-tables/class-dgap-forms-table.php';
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-form-repo.php';
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -169,3 +170,5 @@ $is_expanded         = $has_filters || $is_filter_submitted;
 
 <?php
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/confirm-modal.php';
+
+} );

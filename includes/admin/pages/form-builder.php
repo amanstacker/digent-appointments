@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $dgap_id     = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -564,3 +565,6 @@ $dgap_show_recaptcha  = ( $dgap_recaptcha_on && 'v2' === $dgap_recaptcha_ver );
 
 	</form>
 </div>
+
+<?php
+} );

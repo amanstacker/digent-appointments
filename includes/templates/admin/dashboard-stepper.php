@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 $dgap_onboarding = dgap_get_onboarding_status();
 $is_dismissed    = $dgap_onboarding['dismissed'];
 $is_ready        = $dgap_onboarding['is_ready'];
@@ -90,7 +91,10 @@ $total_steps     = $dgap_onboarding['total_steps'];
 							</h4>
 							<?php if ( $is_step_completed ) : ?>
 								<span class="dgap-badge dgap-badge-active">
-									<?php echo esc_html( sprintf( _n( '%d Added', '%d Added', $step['count'], 'digent-appointments' ), $step['count'] ) ); ?>
+									<?php
+									/* translators: %d: number of configured items */
+									echo esc_html( sprintf( _n( '%d Added', '%d Added', $step['count'], 'digent-appointments' ), (int) $step['count'] ) );
+									?>
 								</span>
 							<?php elseif ( ! $is_step_unlocked ) : ?>
 								<span class="dgap-badge dgap-badge-locked">
@@ -129,3 +133,6 @@ $total_steps     = $dgap_onboarding['total_steps'];
 
 	</div>
 </div>
+
+<?php
+} );

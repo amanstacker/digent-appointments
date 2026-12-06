@@ -3,7 +3,7 @@ Contributors: amanstacker
 Tags: appointments, appointment booking, scheduling, booking calendar, reservations
 Donate link: https://www.paypal.com/paypalme/amanstacker
 Requires at least: 6.7
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later

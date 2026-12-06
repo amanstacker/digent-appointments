@@ -64,8 +64,6 @@ class DGAP_Locations_Ajax {
 		$rows     = DGAP_Location_Repo::get_filtered( $filters );
 		$filename = 'digent-locations-' . current_time( 'Y-m-d' ) . '.csv';
 
-		// phpcs:ignore WordPress.PHP.IniSet.display_errors_Blacklisted, WordPress.PHP.NoSilencedErrors.Discouraged
-		@ini_set( 'display_errors', '0' );
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
@@ -76,8 +74,8 @@ class DGAP_Locations_Ajax {
 			header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
 		}
 
+		echo "\xEF\xBB\xBF";
 		$out = fopen( 'php://output', 'w' );
-		fwrite( $out, "\xEF\xBB\xBF" );
 
 		fputcsv( $out, [ 'ID', 'Location Name', 'Address', 'Status', 'Created At' ], ',', '"', '\\' );
 
@@ -105,7 +103,6 @@ class DGAP_Locations_Ajax {
 			);
 		}
 
-		fclose( $out );
 		exit;
 	}
 

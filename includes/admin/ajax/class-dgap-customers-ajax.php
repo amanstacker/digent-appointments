@@ -261,8 +261,6 @@ class DGAP_Customers_Ajax {
 		$rows     = DGAP_Customer_Repo::get_filtered( $filters );
 		$filename = 'digent-customers-' . current_time( 'Y-m-d' ) . '.csv';
 
-		// phpcs:ignore WordPress.PHP.IniSet.display_errors_Blacklisted, WordPress.PHP.NoSilencedErrors.Discouraged
-		@ini_set( 'display_errors', '0' );
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
@@ -273,8 +271,8 @@ class DGAP_Customers_Ajax {
 			header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
 		}
 
+		echo "\xEF\xBB\xBF";
 		$out = fopen( 'php://output', 'w' );
-		fwrite( $out, "\xEF\xBB\xBF" );
 
 		fputcsv( $out, [ 'ID', 'Full Name', 'Email', 'Phone', 'Notes', 'Status', 'Created At' ], ',', '"', '\\' );
 
@@ -305,7 +303,6 @@ class DGAP_Customers_Ajax {
 			);
 		}
 
-		fclose( $out );
 		exit;
 	}
 }

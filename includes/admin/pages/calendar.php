@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-booking-repo.php';
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-location-repo.php';
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-service-repo.php';
@@ -149,3 +150,5 @@ $fc_workers     = DGAP_Worker_Repo::get_all();
 
 <?php
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/booking-slide-panel.php';
+
+} );

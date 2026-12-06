@@ -97,7 +97,7 @@ class DGAP_Email_Notification {
                     '<div style="font-family:sans-serif;max-width:480px;margin:20px auto;text-align:center;"><h2>%s</h2><p>%s</p><p><a href="%s" style="display:inline-block;padding:10px 20px;background:#10b981;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">%s</a></p></div>',
                     esc_html__( 'Already Updated', 'digent-appointments' ),
                     /* translators: 1: booking ID, 2: status */
-                    sprintf( esc_html__( 'Booking #%1$d is already %2$s.', 'digent-appointments' ), $booking_id, esc_html( ucfirst( $new_status ) ) ),
+                    sprintf( esc_html__( 'Booking #%1$d is already %2$s.', 'digent-appointments' ), absint( $booking_id ), esc_html( ucfirst( $new_status ) ) ),
                     esc_url( $return_url ),
                     esc_html( $return_lbl )
                 ),
@@ -133,7 +133,7 @@ class DGAP_Email_Notification {
                     ? esc_html__( 'Booking Confirmed', 'digent-appointments' )
                     : ( 'abandoned' === $new_status ? esc_html__( 'Booking Abandoned', 'digent-appointments' ) : esc_html__( 'Booking Cancelled', 'digent-appointments' ) ),
                 /* translators: 1: booking ID, 2: status */
-                sprintf( esc_html__( 'Booking #%1$d has been marked as %2$s.', 'digent-appointments' ), $booking_id, esc_html( ucfirst( $new_status ) ) ),
+                sprintf( esc_html__( 'Booking #%1$d has been marked as %2$s.', 'digent-appointments' ), absint( $booking_id ), esc_html( ucfirst( $new_status ) ) ),
                 esc_url( $return_url ),
                 esc_html( $return_lbl )
             ),

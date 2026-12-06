@@ -11,6 +11,7 @@ class DGAP_DB {
 	public static function migrate_legacy_tables() {
 		global $wpdb;
 
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema migration for legacy table/column names.
 		$old_workers     = $wpdb->prefix . 'dgap_staff';
 		$new_workers     = $wpdb->prefix . 'dgap_workers';
 		$old_connections = $wpdb->prefix . 'dgap_schedules';
@@ -20,52 +21,45 @@ class DGAP_DB {
 
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $old_workers ) ) === $old_workers
 			&& $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $new_workers ) ) !== $new_workers ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$wpdb->query( "RENAME TABLE `{$old_workers}` TO `{$new_workers}`" );
 		}
 
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $old_connections ) ) === $old_connections
 			&& $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $new_connections ) ) !== $new_connections ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$wpdb->query( "RENAME TABLE `{$old_connections}` TO `{$new_connections}`" );
 		}
 
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $new_connections ) ) === $new_connections ) {
-			$has_old_col = $wpdb->get_var( "SHOW COLUMNS FROM `{$new_connections}` LIKE 'staff_id'" );
-			$has_new_col = $wpdb->get_var( "SHOW COLUMNS FROM `{$new_connections}` LIKE 'worker_id'" );
+			$has_old_col = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $new_connections, 'staff_id' ) );
+			$has_new_col = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $new_connections, 'worker_id' ) );
 			if ( $has_old_col && ! $has_new_col ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$wpdb->query( "ALTER TABLE `{$new_connections}` CHANGE `staff_id` `worker_id` BIGINT UNSIGNED NOT NULL" );
 			}
 		}
 
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $bookings_table ) ) === $bookings_table ) {
-			$has_old_w = $wpdb->get_var( "SHOW COLUMNS FROM `{$bookings_table}` LIKE 'staff_id'" );
-			$has_new_w = $wpdb->get_var( "SHOW COLUMNS FROM `{$bookings_table}` LIKE 'worker_id'" );
+			$has_old_w = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $bookings_table, 'staff_id' ) );
+			$has_new_w = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $bookings_table, 'worker_id' ) );
 			if ( $has_old_w && ! $has_new_w ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$wpdb->query( "ALTER TABLE `{$bookings_table}` CHANGE `staff_id` `worker_id` BIGINT UNSIGNED NOT NULL" );
 			}
 
-			$has_old_c = $wpdb->get_var( "SHOW COLUMNS FROM `{$bookings_table}` LIKE 'schedule_id'" );
-			$has_new_c = $wpdb->get_var( "SHOW COLUMNS FROM `{$bookings_table}` LIKE 'connection_id'" );
+			$has_old_c = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $bookings_table, 'schedule_id' ) );
+			$has_new_c = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $bookings_table, 'connection_id' ) );
 			if ( $has_old_c && ! $has_new_c ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$wpdb->query( "ALTER TABLE `{$bookings_table}` CHANGE `schedule_id` `connection_id` BIGINT UNSIGNED NOT NULL" );
 			}
 		}
 
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $vacations_table ) ) === $vacations_table ) {
-			$col_type = $wpdb->get_row( "SHOW COLUMNS FROM `{$vacations_table}` LIKE 'type'", ARRAY_A );
+			$col_type = $wpdb->get_row( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $vacations_table, 'type' ), ARRAY_A );
 			if ( $col_type && isset( $col_type['Type'] ) && strpos( $col_type['Type'], 'staff' ) !== false ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$wpdb->query( "ALTER TABLE `{$vacations_table}` MODIFY COLUMN `type` ENUM('staff','worker','service') NOT NULL" );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$wpdb->query( "UPDATE `{$vacations_table}` SET `type` = 'worker' WHERE `type` = 'staff'" );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$wpdb->query( "ALTER TABLE `{$vacations_table}` MODIFY COLUMN `type` ENUM('worker','service') NOT NULL" );
 			}
 		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	}
 
 	public static function create_tables() {

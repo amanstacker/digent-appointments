@@ -48,9 +48,7 @@ class DGAP_Bookings_Ajax {
 
 		$filename = 'digent-bookings-' . current_time( 'Y-m-d' ) . '.csv';
 
-		// Prevent any stray warnings/buffered output from corrupting the CSV stream
-		// phpcs:ignore WordPress.PHP.IniSet.display_errors_Blacklisted, WordPress.PHP.NoSilencedErrors.Discouraged
-		@ini_set( 'display_errors', '0' );
+		// Prevent any stray buffered output from corrupting the CSV stream.
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
@@ -61,9 +59,9 @@ class DGAP_Bookings_Ajax {
 			header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
 		}
 
+		// UTF-8 BOM for Excel compatibility.
+		echo "\xEF\xBB\xBF";
 		$out = fopen( 'php://output', 'w' );
-		// UTF-8 BOM for Excel compatibility
-		fwrite( $out, "\xEF\xBB\xBF" );
 
 		fputcsv(
 			$out,
@@ -117,7 +115,6 @@ class DGAP_Bookings_Ajax {
 			);
 		}
 
-		fclose( $out );
 		exit;
 	}
 

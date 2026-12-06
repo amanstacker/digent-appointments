@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 $overview           = dgap_get_dashboard_overview();
 $kpis               = $overview['kpis'];
 $upcoming_bookings  = $overview['upcoming_bookings'];
@@ -334,7 +335,12 @@ $total_bookings_count = (int) DGAP_Booking_Repo::count_all();
 									<div class="dgap-vacation-meta">
 										<span class="dgap-status-pill is-warning"><?php echo esc_html( $vac_date_label ); ?></span>
 										<?php if ( $vac['days_count'] > 1 ) : ?>
-											<span class="dgap-vacation-days"><?php echo esc_html( sprintf( __( '%d days', 'digent-appointments' ), $vac['days_count'] ) ); ?></span>
+											<span class="dgap-vacation-days">
+												<?php
+												/* translators: %d: number of vacation days */
+												echo esc_html( sprintf( __( '%d days', 'digent-appointments' ), (int) $vac['days_count'] ) );
+												?>
+											</span>
 										<?php endif; ?>
 									</div>
 								</div>
@@ -372,7 +378,10 @@ $total_bookings_count = (int) DGAP_Booking_Repo::count_all();
 									<div class="dgap-popular-top">
 										<span class="dgap-popular-name"><?php echo esc_html( $srv['name'] ); ?></span>
 										<span class="dgap-popular-count">
-											<?php echo esc_html( sprintf( _n( '%d booking', '%d bookings', $cnt, 'digent-appointments' ), $cnt ) ); ?>
+											<?php
+											/* translators: %d: number of bookings */
+											echo esc_html( sprintf( _n( '%d booking', '%d bookings', $cnt, 'digent-appointments' ), $cnt ) );
+											?>
 										</span>
 									</div>
 									<div class="dgap-popular-bar-track">
@@ -403,3 +412,6 @@ $total_bookings_count = (int) DGAP_Booking_Repo::count_all();
 
 	</div>
 </div>
+
+<?php
+} );

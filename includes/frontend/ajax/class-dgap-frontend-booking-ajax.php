@@ -505,7 +505,7 @@ class DGAP_Frontend_Booking_Ajax {
 			[
 				'timeout'   => 0.01,
 				'blocking'  => false,
-				'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
+				'sslverify' => apply_filters( 'dgap_https_local_ssl_verify', false ),
 				'body'      => [
 					'action'     => 'dgap_front_async_send_booking_emails',
 					'booking_id' => $data['booking_id'],

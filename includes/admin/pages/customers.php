@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-customer-repo.php';
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/admin/list-tables/class-dgap-customers-table.php';
 
@@ -179,3 +180,5 @@ $is_expanded         = $has_filters || $is_filter_submitted;
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/customer-slide-panel.php';
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/customer-booking-log-panel.php';
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/confirm-modal.php';
+
+} );

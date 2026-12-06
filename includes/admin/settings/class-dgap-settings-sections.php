@@ -655,6 +655,7 @@ class DGAP_Settings_Sections {
 			'_dgap_nonce'
 		);
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice code.
 		$import_error = isset( $_GET['dgap_import_error'] ) ? sanitize_key( wp_unslash( $_GET['dgap_import_error'] ) ) : '';
 		$error_messages = [
 			'no_file'        => __( 'Please select a JSON file to import.', 'digent-appointments' ),
@@ -881,10 +882,11 @@ class DGAP_Settings_Sections {
 			return;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM `{$table}` WHERE status IN ('completed', 'cancelled', 'abandoned', 'expired') AND booking_date < DATE_SUB(CURDATE(), INTERVAL %d DAY)",
+				"DELETE FROM %i WHERE status IN ('completed', 'cancelled', 'abandoned', 'expired') AND booking_date < DATE_SUB(CURDATE(), INTERVAL %d DAY)",
+				$table,
 				$days
 			)
 		);
@@ -937,7 +939,8 @@ class DGAP_Settings_Sections {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$candidate_ids = $wpdb->get_col(
 					$wpdb->prepare(
-						"SELECT id FROM `{$table}` WHERE status = 'reserved' AND created_at <= %s AND created_at > %s",
+						"SELECT id FROM %i WHERE status = 'reserved' AND created_at <= %s AND created_at > %s",
+						$table,
 						$reminder_cutoff,
 						$abandon_cutoff
 					)
@@ -974,10 +977,11 @@ class DGAP_Settings_Sections {
 				}
 			}
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->query(
 				$wpdb->prepare(
-					"UPDATE `{$table}` SET status = 'abandoned' WHERE status = 'reserved' AND created_at <= %s",
+					"UPDATE %i SET status = 'abandoned' WHERE status = 'reserved' AND created_at <= %s",
+					$table,
 					$abandon_cutoff
 				)
 			);
@@ -987,10 +991,11 @@ class DGAP_Settings_Sections {
 		$alert_minutes = isset( $general_opts['pending_urgent_alert_minutes'] ) ? absint( $general_opts['pending_urgent_alert_minutes'] ) : 60;
 		if ( $alert_minutes > 0 && $master_on && class_exists( 'DGAP_Email_Notification' ) && class_exists( 'DGAP_Booking_Repo' ) ) {
 			$alert_until = gmdate( 'Y-m-d H:i:s', $now_ts + ( $alert_minutes * MINUTE_IN_SECONDS ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$urgent_ids = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT id FROM `{$table}` WHERE status = 'pending' AND CONCAT(booking_date, ' ', start_time) >= %s AND CONCAT(booking_date, ' ', start_time) <= %s",
+					"SELECT id FROM %i WHERE status = 'pending' AND CONCAT(booking_date, ' ', start_time) >= %s AND CONCAT(booking_date, ' ', start_time) <= %s",
+					$table,
 					$now_mysql,
 					$alert_until
 				)
@@ -1031,10 +1036,11 @@ class DGAP_Settings_Sections {
 		// --- 3. Auto-Expire Past Unconfirmed Pending Bookings ---
 		$auto_expire_on = ! isset( $general_opts['auto_expire_pending_enabled'] ) || 1 === (int) $general_opts['auto_expire_pending_enabled'];
 		if ( $auto_expire_on ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$expired_ids = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT id FROM `{$table}` WHERE status = 'pending' AND CONCAT(booking_date, ' ', start_time) < %s",
+					"SELECT id FROM %i WHERE status = 'pending' AND CONCAT(booking_date, ' ', start_time) < %s",
+					$table,
 					$now_mysql
 				)
 			);
@@ -1042,13 +1048,15 @@ class DGAP_Settings_Sections {
 			if ( ! empty( $expired_ids ) ) {
 				$placeholders = implode( ',', array_fill( 0, count( $expired_ids ), '%d' ) );
 				$ids_int      = array_map( 'absint', $expired_ids );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$query_args   = array_merge( [ $table ], $ids_int );
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Placeholders generated strictly for absint IDs.
 				$wpdb->query(
 					$wpdb->prepare(
-						"UPDATE `{$table}` SET status = 'expired' WHERE id IN ({$placeholders})",
-						...$ids_int
+						"UPDATE %i SET status = 'expired' WHERE id IN ({$placeholders})",
+						...$query_args
 					)
 				);
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 				$cust_exp_on = ! isset( $email_opts['customer_email_expired_enabled'] ) || 1 === (int) $email_opts['customer_email_expired_enabled'];
 				if ( $master_on && $cust_exp_on && class_exists( 'DGAP_Email_Notification' ) && class_exists( 'DGAP_Booking_Repo' ) ) {

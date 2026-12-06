@@ -245,6 +245,7 @@ function dgap_handle_send_test_email_ajax() {
 
 	$sent = wp_mail( $to, $subject, $body, $headers );
 	if ( $sent ) {
+		/* translators: %s: recipient email address */
 		wp_send_json_success( sprintf( __( 'Test email sent to %s.', 'digent-appointments' ), $to ) );
 	}
 

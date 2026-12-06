@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 $is_pro_active = class_exists( 'DGAPP_Modules' );
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $active_tab    = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'extensions';
@@ -279,3 +280,6 @@ $dgap_extensions = apply_filters( 'dgap_extensions_list', $dgap_extensions );
 	<?php endif; ?>
 
 </div>
+
+<?php
+} );

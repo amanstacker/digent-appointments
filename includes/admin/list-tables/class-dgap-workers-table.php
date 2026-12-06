@@ -108,11 +108,12 @@ class DGAP_Workers_Table extends WP_List_Table {
 	}
 
 	public function get_active_filters() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only WP_List_Table GET filter parameters.
 		return [
 			'status' => isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '',
 			's'      => isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '',
 		];
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
 	public function prepare_items() {

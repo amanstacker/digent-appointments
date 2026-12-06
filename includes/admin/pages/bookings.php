@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-booking-repo.php';
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/admin/list-tables/class-dgap-bookings-table.php';
 
@@ -245,3 +246,5 @@ $filter_worker     = $wpdb->get_results( "SELECT id, full_name FROM {$wpdb->pref
 <?php
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/booking-slide-panel.php';
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/confirm-modal.php';
+
+} );

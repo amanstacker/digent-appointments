@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+call_user_func( static function () {
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/repositories/class-dgap-connection-repo.php';
 require_once DGAP_PLUGIN_DIR_PATH . 'includes/admin/list-tables/class-dgap-connections-table.php';
 
@@ -214,7 +215,16 @@ if ( $total_connections > 0 || $is_expanded ) {
 					<span class="dgap-guard-status-icon dashicons <?php echo $onboarding_status['counts']['locations'] > 0 ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>"></span>
 					<div class="dgap-guard-info">
 						<strong><?php esc_html_e( '1. Business Location', 'digent-appointments' ); ?></strong>
-						<span><?php echo $onboarding_status['counts']['locations'] > 0 ? sprintf( esc_html__( '%d configured', 'digent-appointments' ), $onboarding_status['counts']['locations'] ) : esc_html__( '0 configured', 'digent-appointments' ); ?></span>
+						<span>
+							<?php
+							if ( $onboarding_status['counts']['locations'] > 0 ) {
+								/* translators: %d: number of configured locations */
+								echo esc_html( sprintf( __( '%d configured', 'digent-appointments' ), (int) $onboarding_status['counts']['locations'] ) );
+							} else {
+								esc_html_e( '0 configured', 'digent-appointments' );
+							}
+							?>
+						</span>
 					</div>
 					<?php if ( $onboarding_status['counts']['locations'] === 0 ) : ?>
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=digent-appointments-locations' ) ); ?>" class="dgap-btn-pill">
@@ -229,7 +239,16 @@ if ( $total_connections > 0 || $is_expanded ) {
 					<span class="dgap-guard-status-icon dashicons <?php echo $onboarding_status['counts']['services'] > 0 ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>"></span>
 					<div class="dgap-guard-info">
 						<strong><?php esc_html_e( '2. Service', 'digent-appointments' ); ?></strong>
-						<span><?php echo $onboarding_status['counts']['services'] > 0 ? sprintf( esc_html__( '%d configured', 'digent-appointments' ), $onboarding_status['counts']['services'] ) : esc_html__( '0 configured', 'digent-appointments' ); ?></span>
+						<span>
+							<?php
+							if ( $onboarding_status['counts']['services'] > 0 ) {
+								/* translators: %d: number of configured services */
+								echo esc_html( sprintf( __( '%d configured', 'digent-appointments' ), (int) $onboarding_status['counts']['services'] ) );
+							} else {
+								esc_html_e( '0 configured', 'digent-appointments' );
+							}
+							?>
+						</span>
 					</div>
 					<?php if ( $onboarding_status['counts']['services'] === 0 ) : ?>
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=digent-appointments-services' ) ); ?>" class="dgap-btn-pill">
@@ -244,7 +263,16 @@ if ( $total_connections > 0 || $is_expanded ) {
 					<span class="dgap-guard-status-icon dashicons <?php echo $onboarding_status['counts']['worker'] > 0 ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>"></span>
 					<div class="dgap-guard-info">
 						<strong><?php esc_html_e( '3. Worker', 'digent-appointments' ); ?></strong>
-						<span><?php echo $onboarding_status['counts']['worker'] > 0 ? sprintf( esc_html__( '%d configured', 'digent-appointments' ), $onboarding_status['counts']['worker'] ) : esc_html__( '0 configured', 'digent-appointments' ); ?></span>
+						<span>
+							<?php
+							if ( $onboarding_status['counts']['worker'] > 0 ) {
+								/* translators: %d: number of configured workers */
+								echo esc_html( sprintf( __( '%d configured', 'digent-appointments' ), (int) $onboarding_status['counts']['worker'] ) );
+							} else {
+								esc_html_e( '0 configured', 'digent-appointments' );
+							}
+							?>
+						</span>
 					</div>
 					<?php if ( $onboarding_status['counts']['worker'] === 0 ) : ?>
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=digent-appointments-workers' ) ); ?>" class="dgap-btn-pill">
@@ -274,3 +302,5 @@ if ( $total_connections > 0 || $is_expanded ) {
 <?php
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/connection-slide-panel.php';
 include DGAP_PLUGIN_DIR_PATH . 'includes/templates/admin/confirm-modal.php';
+
+} );
