@@ -75,7 +75,7 @@ Create unlimited locations, services, staff members, booking forms, and appointm
 Ready to automate payments, reminders, and team self-service? Upgrade to **Digent Appointments Premium** to unlock all 14 modular add-ons—turn on only what your business needs:
 
 * **Online Payments (Stripe, PayPal & Razorpay)**: Accept credit cards, UPI, wallets, and PayPal directly at checkout with zero WooCommerce dependency and 0% platform fees.
-* **4-Way Calendar Sync**: Real-time synchronization with **Google Calendar**, **Microsoft Outlook**, **Apple iCloud Calendar**, and **Yahoo Calendar**.
+* **2-Way Calendar Sync**: Real-time synchronization with **Google Calendar**, **Microsoft Outlook**, **Apple iCloud Calendar**, and **Yahoo Calendar**.
 * **Worker Portal & Self-Service**: Give each staff member a dedicated login with custom **Digent Appointments Worker** role and granular per-page View/Add/Edit/Delete permissions.
 * **Client Portal & Magic-Link Self-Service**: Let customers sign in with a secure one-click email link to view upcoming visits, reschedule, or cancel without calling your front desk.
 * **Service-Based Email Templates**: Send tailored preparation instructions, parking details, or follow-up notes depending on the specific service booked.
@@ -158,7 +158,7 @@ Inside WordPress, you can also visit: **Digent Appointments → Settings → Sup
 == Frequently Asked Questions ==
 
 = Is Digent Appointments free? =
-Yes! The core Digent Appointments plugin is 100% free and includes unlimited locations, services, staff members, booking forms, custom fields, buffer times, FullCalendar views, and email notifications with 0% booking fees. Optional Premium add-ons are available for online payments, 4-way calendar sync, SMS reminders, and portals.
+Yes! The core Digent Appointments plugin is 100% free and includes unlimited locations, services, staff members, booking forms, custom fields, buffer times, FullCalendar views, and email notifications with 0% booking fees. Optional Premium add-ons are available for online payments, 2-way calendar sync, SMS reminders, and portals.
 
 = Are there any limits on bookings, staff, or services? =
 Never. You can create unlimited services, staff members, locations, and accept unlimited appointments with zero commissions.
